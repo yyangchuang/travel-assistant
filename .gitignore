@@ -1,0 +1,6 @@
+.DS_Store
+.trae/
+.screenshots/
+.uploads/
+node_modules/
+*.log

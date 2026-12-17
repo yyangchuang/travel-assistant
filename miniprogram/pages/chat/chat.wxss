@@ -1,0 +1,202 @@
+.ctx {
+  padding: 8rpx 32rpx 0;
+}
+
+.ctx .mono {
+  font-size: 18rpx;
+  letter-spacing: .14em;
+  color: var(--ink-3);
+}
+
+.stream {
+  padding-bottom: 24rpx;
+}
+
+/* 行程卡片 */
+.itin {
+  width: 100%;
+  padding: 32rpx;
+}
+
+.itin-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.itin-head-l {
+  flex: 1;
+  min-width: 0;
+}
+
+.itin-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 36rpx;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+
+.itin-sub {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 18rpx;
+  letter-spacing: .1em;
+}
+
+.day-seg {
+  display: flex;
+  width: 100%;
+  margin-top: 24rpx;
+}
+
+.day-seg .seg-i {
+  flex: 1;
+  text-align: center;
+  padding: 12rpx 0;
+}
+
+.itin .wx {
+  margin-top: 24rpx;
+}
+
+.day-note {
+  padding: 16rpx 0 0;
+}
+
+.tl {
+  margin-top: 4rpx;
+}
+
+/* 预算 */
+.budget {
+  margin-top: 24rpx;
+  padding: 24rpx;
+  background: rgba(255, 255, 255, .03);
+  border: 2rpx solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.budget-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.budget-num {
+  font-family: var(--font-mono);
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+
+.itin-acts {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 24rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid var(--line);
+}
+
+/* 输入区：玻璃胶囊悬浮在 tab 栏之上，用渐变衔接而不是硬分隔线 */
+.composer {
+  flex: none;
+  padding: 10rpx 24rpx 24rpx;
+  background: linear-gradient(180deg, rgba(5, 8, 15, 0) 0%, #080C14 46%);
+}
+
+.comp-in {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  height: 88rpx;
+  padding: 8rpx 8rpx 8rpx 26rpx;
+  background: rgba(22, 30, 43, .94);
+  border: 1rpx solid rgba(255, 255, 255, .06);
+  border-radius: 44rpx;
+  box-shadow: 0 16rpx 40rpx -30rpx rgba(0, 0, 0, .95), inset 0 1rpx 0 rgba(255, 255, 255, .04);
+  transition: border-color var(--t-fast);
+}
+
+.comp-in:focus-within {
+  border-color: rgba(255, 255, 255, .11);
+}
+
+.comp-input {
+  flex: 1;
+  height: 72rpx;
+  font-size: 27rpx;
+  color: var(--text);
+}
+
+.comp-ph {
+  font-size: 27rpx;
+  color: var(--text-3);
+}
+
+.comp-send {
+  width: 64rpx;
+  height: 64rpx;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, .58);
+  background: rgba(255, 255, 255, .07);
+  transition: all var(--t-fast);
+}
+
+.comp-send:active {
+  transform: scale(.92);
+}
+
+.comp-send.on {
+  background: var(--grad);
+  color: #04120F;
+  box-shadow: 0 10rpx 24rpx -12rpx rgba(46, 230, 197, .55);
+}
+
+/* 向上箭头：箭头 V + 箭杆，比例对齐主流 IM 发送键 */
+.send-ico {
+  position: relative;
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.send-ico::before {
+  content: '';
+  position: absolute;
+  left: 10rpx;
+  top: 9rpx;
+  width: 4rpx;
+  height: 14rpx;
+  background: currentColor;
+  border-radius: 2rpx;
+}
+
+.send-ico::after {
+  content: '';
+  position: absolute;
+  left: 5rpx;
+  top: 5rpx;
+  width: 14rpx;
+  height: 14rpx;
+  box-sizing: border-box;
+  border-top: 4rpx solid currentColor;
+  border-left: 4rpx solid currentColor;
+  border-top-left-radius: 3rpx;
+  transform: rotate(45deg);
+}
+
+.msg-typing {
+  padding: 24rpx;
+}
+
+.anchor {
+  height: 1rpx;
+}

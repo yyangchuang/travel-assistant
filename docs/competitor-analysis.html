@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旅游助手 · 核心竞品功能分析报告</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --paper: #ffffff;
+    --ink: #182230;
+    --ink-2: #43515f;
+    --ink-3: #7b8794;
+    --line: #e2e7ec;
+    --line-2: #cfd6dd;
+    --navy: #123a5c;
+    --navy-soft: #e7eef5;
+    --teal: #0f766e;
+    --teal-soft: #e2f2ef;
+    --amber: #b26a12;
+    --amber-soft: #fbefdc;
+    --gray-soft: #eef1f4;
+    --green: #1f7a45;
+    --green-soft: #e5f3ea;
+    --red: #b23a3a;
+    --red-soft: #f7e6e6;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(20,35,55,.05), 0 10px 30px rgba(20,35,55,.07);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.72; font-size: 15px; -webkit-font-smoothing: antialiased; }
+  .layout { display: flex; max-width: 1320px; margin: 0 auto; gap: 26px; padding: 26px 22px 90px; }
+
+  /* TOC */
+  .toc { position: sticky; top: 22px; align-self: flex-start; width: 220px; flex-shrink: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 14px; box-shadow: var(--shadow); max-height: calc(100vh - 44px); overflow: auto; }
+  .toc h4 { font-size: 11px; letter-spacing: .16em; color: var(--ink-3); text-transform: uppercase; margin-bottom: 12px; }
+  .toc a { display: block; padding: 6px 10px; color: var(--ink-2); text-decoration: none; font-size: 13.5px; border-radius: 7px; }
+  .toc a:hover { background: var(--navy-soft); color: var(--navy); }
+  .toc a.sub { padding-left: 22px; font-size: 12.5px; color: var(--ink-3); }
+
+  .main { flex: 1; min-width: 0; }
+  .hero { background: linear-gradient(135deg, #123a5c 0%, #1c5a7a 60%, #0f766e 100%); color: #fff; border-radius: 16px; padding: 34px 36px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; border-radius: 50%; background: rgba(255,255,255,.07); }
+  .hero .kick { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; opacity: .8; }
+  .hero h1 { font-size: 30px; margin: 10px 0 10px; letter-spacing: .01em; }
+  .hero p { font-size: 14.5px; opacity: .92; max-width: 720px; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 18px; font-size: 13px; opacity: .94; }
+  .hero .meta b { font-weight: 600; }
+
+  section { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 30px; margin-top: 20px; box-shadow: var(--shadow); }
+  section > h2 { font-size: 20px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+  section > h2 .n { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--navy-soft); color: var(--navy); font-size: 14px; font-weight: 700; flex-shrink: 0; }
+  .lead { color: var(--ink-3); font-size: 13.5px; margin: 6px 0 16px; }
+  h3 { font-size: 16px; margin: 22px 0 8px; padding-left: 11px; border-left: 3px solid var(--navy); }
+  h4 { font-size: 14px; margin: 14px 0 6px; }
+  p { color: var(--ink-2); margin: 7px 0; }
+  ul, ol { margin: 7px 0; padding-left: 22px; color: var(--ink-2); }
+  li { margin: 4px 0; }
+  strong { color: var(--ink); }
+  code { background: #eef1f4; padding: 1px 6px; border-radius: 5px; font-size: 12.5px; font-family: "SF Mono", Menlo, Consolas, monospace; }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1f4f7; color: var(--ink); font-weight: 600; position: sticky; top: 0; }
+  tbody tr:nth-child(even) { background: #fafbfc; }
+  td.center, th.center { text-align: center; }
+
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+  .p-base { background: var(--gray-soft); color: var(--ink-2); }
+  .p-feat { background: var(--teal-soft); color: var(--teal); }
+  .p-paid { background: var(--amber-soft); color: var(--amber); }
+  .p-now  { background: var(--navy); color: #fff; }
+
+  /* level cells */
+  .lv { display: inline-block; width: 22px; height: 22px; line-height: 20px; text-align: center; border-radius: 6px; font-size: 12px; font-weight: 700; }
+  .s { background: var(--green-soft); color: var(--green); }
+  .y { background: var(--teal-soft); color: var(--teal); }
+  .w { background: var(--amber-soft); color: var(--amber); }
+  .n { background: var(--gray-soft); color: #aab3bc; }
+  .lg { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0 4px; font-size: 12px; color: var(--ink-2); }
+  .lg span { display: flex; align-items: center; gap: 6px; }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+  .rc { border: 1px solid var(--line); border-radius: 10px; padding: 15px 17px; background: #fcfdfe; }
+  .rc h5 { font-size: 15px; margin-bottom: 2px; display: flex; align-items: center; gap: 8px; }
+  .rc .tag { font-size: 10.5px; font-weight: 700; padding: 1px 8px; border-radius: 20px; background: var(--navy-soft); color: var(--navy); }
+  .rc .desc { font-size: 12.5px; color: var(--ink-3); margin: 4px 0 8px; }
+  .rc .row { font-size: 12.5px; margin: 5px 0; color: var(--ink-2); }
+  .rc .row b { color: var(--ink); }
+  .rc .pro { color: var(--green); }
+  .rc .con { color: var(--red); }
+
+  .callout { border-radius: 10px; padding: 13px 16px; margin: 14px 0; font-size: 13.5px; }
+  .c-info { background: var(--navy-soft); border-left: 3px solid var(--navy); }
+  .c-ok { background: var(--teal-soft); border-left: 3px solid var(--teal); }
+  .c-warn { background: var(--amber-soft); border-left: 3px solid var(--amber); }
+
+  .scroll-x { overflow-x: auto; }
+  .small { font-size: 12px; color: var(--ink-3); }
+  a.src { color: var(--navy); text-decoration: none; }
+  a.src:hover { text-decoration: underline; }
+
+  @media (max-width: 980px) { .layout { flex-direction: column; } .toc { display: none; } .cards { grid-template-columns: 1fr; } section { padding: 20px 16px; } .hero { padding: 26px 22px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <nav class="toc">
+    <h4>目录</h4>
+    <a href="#s1">1 · 竞品筛选与定位</a>
+    <a href="#s2">2 · 逐款功能拆解</a>
+    <a class="sub" href="#c-ctrip">携程</a>
+    <a class="sub" href="#c-fliggy">飞猪</a>
+    <a class="sub" href="#c-mafengwo">马蜂窝</a>
+    <a class="sub" href="#c-tongcheng">同程</a>
+    <a class="sub" href="#c-layla">Layla</a>
+    <a href="#s3">3 · 功能覆盖矩阵</a>
+    <a href="#s4">4 · 标配与独有创新</a>
+    <a href="#s5">5 · 结构化功能清单</a>
+    <a href="#s6">6 · 对标启示</a>
+    <a href="#s7">7 · 资料来源</a>
+  </nav>
+
+  <main class="main">
+
+    <header class="hero">
+      <div class="kick">Competitive Feature Analysis</div>
+      <h1>旅游助手 · 核心竞品功能分析报告</h1>
+      <p>围绕「对话式 AI 旅行规划」这一产品定位，筛选 5 款高度匹配的主流竞品，统一维度拆解基础 / 特色 / 增值功能，输出可直接用于功能对标与产品规划的结构化清单。</p>
+      <div class="meta">
+        <span><b>对象</b> 携程 · 飞猪 · 马蜂窝 · 同程 · Layla</span>
+        <span><b>维度</b> 功能覆盖 / 差异化 / 实现优劣 / 付费</span>
+        <span><b>日期</b> 2026-12</span>
+      </div>
+    </header>
+
+    <!-- 1 -->
+    <section id="s1">
+      <h2><span class="n">1</span>竞品筛选与定位</h2>
+      <p class="lead">选择标准：① 面向休闲旅行者的「AI 行程规划」核心场景；② 具备对话式 / Agent 形态；③ 覆盖中文或全球主流市场；④ 与「轻量、规划导向」的当前产品可形成正向对标。</p>
+      <div class="scroll-x">
+      <table>
+        <thead><tr><th style="width:14%">产品</th><th style="width:14%">类型</th><th style="width:24%">AI 形态 / 定位</th><th style="width:30%">与当前产品匹配点</th><th>入选理由</th></tr></thead>
+        <tbody>
+          <tr><td><strong>携程<br>AI 行程助手</strong></td><td>OTA 巨头</td><td>Trip.Planner，规划到预订一站式、地图可视化编辑</td><td>行程生成 + 地图编辑 + 真实数据，是「规划体验」上限参考</td><td>行业标杆，定义标配基线</td></tr>
+          <tr><td><strong>飞猪<br>问一问 / 帮帮</strong></td><td>OTA</td><td>多智能体协同，20 秒生成行程 + 实时比价 + 下单 + 行中服务</td><td>多助手协同、行中本地生活，是「Agent 化」最前沿</td><td>多智能体与交易闭环代表</td></tr>
+          <tr><td><strong>马蜂窝<br>AI 小蚂 / AI 路书</strong></td><td>内容社区 + AI</td><td>主动提问式攻略定制，九维度方案，真实内容反哺防幻觉</td><td>定位最接近：以「把行程规划清楚」为核心，不依赖交易</td><td>规划导向最匹配</td></tr>
+          <tr><td><strong>同程<br>程心 AI / DeepTrip</strong></td><td>OTA</td><td>接入 DeepSeek，语音交互 + 手绘地图 + 17 语种 + 一键重算</td><td>Agent + DeepSeek 技术路线一致，交互呈现（手绘地图/日历）可借鉴</td><td>技术路线高度重合</td></tr>
+          <tr><td><strong>Layla</strong></td><td>海外 AI 规划</td><td>对话式规划 + 人机结合落地，订阅制 Premium（PriceLock）</td><td>纯规划型、订阅付费模式，是「不靠交易变现」的参照</td><td>海外对话规划标杆</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="callout c-info"><strong>补充观察对象（非主竞品，仅作功能补充）：</strong>Mindtrip（可视化灵感驱动、免费靠佣金）、Wonderplan（预算友好、免费）、Tripnotes（轻量可微调）。它们验证了「免费规划 + 交易/佣金变现」与「预算/平价」两条差异化路径。</div>
+    </section>
+
+    <!-- 2 -->
+    <section id="s2">
+      <h2><span class="n">2</span>逐款功能拆解</h2>
+      <p class="lead">每款按「核心功能模块 → 基础功能 → 特色功能 → 增值付费功能 → 优劣表现」统一拆解。</p>
+
+      <!-- 携程 -->
+      <h3 id="c-ctrip">2.1 携程 AI 行程助手（Trip.Planner）</h3>
+      <div class="rc" style="max-width:none">
+        <div class="row"><b>核心功能模块：</b>行程生成 · 地图可视化编辑 · 实时数据推荐 · 规划到预订 · 人工定制师</div>
+        <div class="row"><b>基础功能：</b>按目的地/天数/旅行风格生成行程；食住行游购娱一体化；开放时间/游玩时长/交通时间权威校验；地图拖拽编辑行程。</div>
+        <div class="row"><b>特色功能：</b>可视化地图拖拽调整并流转数据；实时价格与库存推荐；人工定制师兜底个性化落地；把旅行数据/实时定价/交易封装为 AI-ready 服务开放给第三方。</div>
+        <div class="row"><b>增值付费：</b>AI 规划本身免费；<b>人工定制师 / 高端定制</b>为付费增值；交易佣金为商业变现。</div>
+        <div class="row pro"><b>优势：</b>真实数据与库存最强、规划可一键转订单、地图编辑体验成熟。</div>
+        <div class="row con"><b>劣势：</b>偏「旅游说明书」式模板感，对话灵活度与温度弱于内容型产品。</div>
+      </div>
+
+      <!-- 飞猪 -->
+      <h3 id="c-fliggy">2.2 飞猪 问一问 / 帮帮</h3>
+      <div class="rc" style="max-width:none">
+        <div class="row"><b>核心功能模块：</b>多智能体协同 · 行程定制 · 实时比价 · 即时交易 · 行中本地生活 · 客流热力</div>
+        <div class="row"><b>基础功能：</b>对话生成行程（约 20 秒）；机票/酒店性价比挑选；目的地玩法与灵感推荐。</div>
+        <div class="row"><b>特色功能：</b>「7×24 AI 旅行定制团队」——行程助手/路线定制师/交通顾问/酒店顾问/攻略达人/本地人导游/预算管理师/服务保障专员多角色协同；行中基于实时位置推荐便利店/餐馆/咖啡馆/健身房；旅行热力地图看客流热度；「帮帮」可代办值机、退改并嵌入搜索/行程/订单页。</div>
+        <div class="row"><b>增值付费：</b>对话与规划免费；<b>交易佣金</b>变现（机酒门票预订）；服务保障为平台能力非单独付费。</div>
+        <div class="row pro"><b>优势：</b>Agent 能力最前沿、从规划到办事闭环、行中服务与本地生活最深。</div>
+        <div class="row con"><b>劣势：</b>能力重、强依赖阿里供应链；规划深度与内容沉淀略逊于马蜂窝。</div>
+      </div>
+
+      <!-- 马蜂窝 -->
+      <h3 id="c-mafengwo">2.3 马蜂窝 AI 小蚂 / AI 路书</h3>
+      <div class="rc" style="max-width:none">
+        <div class="row"><b>核心功能模块：</b>主动提问式攻略定制 · 九维度方案 · 真实内容反哺 · 旅行性格诊断 · 指路人专家</div>
+        <div class="row"><b>基础功能：</b>实时问答、行程规划、景点/美食推荐；生成含行程、住宿、交通、预算、实用贴士的完整方案，支持目录跳转。</div>
+        <div class="row"><b>特色功能：</b>「先主动提问再生成」的选择题式澄清（如是否避开台阶多的景点、餐饮人均预算）；基于攻略/游记/视频等真实内容交叉验证、抑制幻觉；旅行性格诊断转偏好标签；「越用越懂你」的持续进化；一键联系当地「指路人」一对一。</div>
+        <div class="row"><b>增值付费：</b>AI 小蚂 / AI 路书免费开放；<b>指路人一对一专家服务</b>为付费增值。</div>
+        <div class="row pro"><b>优势：</b>内容与攻略最深、个性化澄清最细、防幻觉机制最扎实，定位与本产品最接近。</div>
+        <div class="row con"><b>劣势：</b>不以交易闭环为目标（AI 小蚂不能下单），实时价格/库存弱。</div>
+      </div>
+
+      <!-- 同程 -->
+      <h3 id="c-tongcheng">2.4 同程 程心 AI / DeepTrip</h3>
+      <div class="rc" style="max-width:none">
+        <div class="row"><b>核心功能模块：</b>深度推理规划 · 语音交互 · 手绘地图/日历 · 多语种 · 一键重算路线 · 实时房态</div>
+        <div class="row"><b>基础功能：</b>行程规划、游玩攻略、酒店/门票/交通咨询与预订；自由编辑行程。</div>
+        <div class="row"><b>特色功能：</b>接入 DeepSeek 深度推理、先「深度思考」再确认需求；可生成手绘地图、行程日历、出行 tips、预算规划；修改后一键重算最优路线；DeepTrip 2.0 支持 17 种语言、5 秒解析模糊机票需求；酒店价格/房型/房态与线上实时同步。</div>
+        <div class="row"><b>增值付费：</b>规划免费；<b>交易佣金</b>变现；多语种/入境游为能力非付费项。</div>
+        <div class="row pro"><b>优势：</b>技术路线（DeepSeek+Agent）与本产品一致、呈现形式（手绘/日历）讨喜、多语种强。</div>
+        <div class="row con"><b>劣势：</b>生成耗时偏长（实测数十秒）、内容深度一般。</div>
+      </div>
+
+      <!-- Layla -->
+      <h3 id="c-layla">2.5 Layla（Expedia 系 · 海外）</h3>
+      <div class="rc" style="max-width:none">
+        <div class="row"><b>核心功能模块：</b>对话式规划 · 实时比价 · 人机结合预订 · 订阅 Premium · PriceLock 锁价</div>
+        <div class="row"><b>基础功能：</b>纯文本对话描述行程，生成逐日行程；整合 Skyscanner/Booking.com/GetYourGuide 的实时价格与库存。</div>
+        <div class="row"><b>特色功能：</b>AI 起草、真人目的地专家（human advisor）完成预订的「人机结合」；<b>PriceLock 锁价</b>（在用户决策期间保价）；路线优化减少折返。</div>
+        <div class="row"><b>增值付费：</b><b>Layla Premium 订阅</b> $9.99/月 或 $49.99/年（含 PriceLock）；规划本身免费；通过预订收取费用。</div>
+        <div class="row pro"><b>优势：</b>订阅制跑通「不靠交易也能变现」、真人兜底转化高、体验轻。</div>
+        <div class="row con"><b>劣势：</b>内容/攻略浅、复杂多程物流不如专业规划器、以英语市场为主。</div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="s3">
+      <h2><span class="n">3</span>功能覆盖矩阵</h2>
+      <p class="lead">统一维度逐项比对：<span class="lv s">●</span> 强（成熟/深度）　<span class="lv y">○</span> 有（具备）　<span class="lv w">△</span> 弱（有限/间接）　<span class="lv n">—</span> 无。末列为当前产品一期规划定位，用于对标差距。</p>
+      <div class="lg">
+        <span><span class="lv s">●</span>强</span><span><span class="lv y">○</span>有</span><span><span class="lv w">△</span>弱</span><span><span class="lv n">—</span>无</span>
+      </div>
+      <div class="scroll-x">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:26%">功能模块</th>
+            <th class="center">携程</th><th class="center">飞猪</th><th class="center">马蜂窝</th><th class="center">同程</th><th class="center">Layla</th>
+            <th class="center" style="background:#dfe8f1;color:#123a5c">本产品(一期)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="7" style="background:#f1f4f7;font-weight:700;color:#123a5c">A · 规划与行程</td></tr>
+          <tr><td>AI 行程生成</td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td></tr>
+          <tr><td>行程可视化编辑（地图拖拽）</td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv w">△</span></td></tr>
+          <tr><td>偏好 / 旅行风格定制</td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td></tr>
+          <tr><td>主动提问澄清（问卷式）</td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv s">●</span></td></tr>
+          <tr><td>行程多轮修改 / 一键重排</td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td></tr>
+          <tr><td>旅行性格 / 偏好诊断</td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv n">—</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv n">—</span></td><td class="center"><span class="lv n">—</span></td></tr>
+
+          <tr><td colspan="7" style="background:#f1f4f7;font-weight:700;color:#123a5c">B · 内容与推荐</td></tr>
+          <tr><td>景点推荐</td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td></tr>
+          <tr><td>美食推荐</td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv y">○</span></td></tr>
+          <tr><td>住宿推荐</td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv n">—</span></td></tr>
+          <tr><td>攻略 / 游记内容问答</td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv y">○</span></td></tr>
+          <tr><td>旅行灵感 / 玩法推荐</td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv w">△</span></td></tr>
+
+          <tr><td colspan="7" style="background:#f1f4f7;font-weight:700;color:#123a5c">C · 实时数据与交易</td></tr>
+          <tr><td>实时价格 / 库存</td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv n">—</span></td></tr>
+          <tr><td>在线预订（机酒门票）</td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv n">—</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv n">—</span></td></tr>
+          <tr><td>行中服务（值机/退改/本地生活）</td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv n">—</span></td></tr>
+          <tr><td>客流热力图</td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv n">—</span></td><td class="center"><span class="lv n">—</span></td><td class="center"><span class="lv n">—</span></td><td class="center"><span class="lv n">—</span></td></tr>
+
+          <tr><td colspan="7" style="background:#f1f4f7;font-weight:700;color:#123a5c">D · 工具与呈现</td></tr>
+          <tr><td>天气</td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv s">●</span></td></tr>
+          <tr><td>预算估算</td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td></tr>
+          <tr><td>地图可视化 / 路线</td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td></tr>
+          <tr><td>手绘地图 / 行程日历</td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv n">—</span></td><td class="center"><span class="lv n">—</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv n">—</span></td><td class="center"><span class="lv n">—</span></td></tr>
+          <tr><td>多语种 / 翻译</td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td></tr>
+          <tr><td>语音交互</td><td class="center"><span class="lv n">—</span></td><td class="center"><span class="lv n">—</span></td><td class="center"><span class="lv n">—</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv n">—</span></td><td class="center"><span class="lv n">—</span></td></tr>
+          <tr><td>分享 / 导出（PDF/日历）</td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv w">△</span></td></tr>
+
+          <tr><td colspan="7" style="background:#f1f4f7;font-weight:700;color:#123a5c">E · 服务与保障</td></tr>
+          <tr><td>人工专家 / 定制师</td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv n">—</span></td></tr>
+          <tr><td>服务保障 / 客服</td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv n">—</span></td></tr>
+          <tr><td>个性化记忆（跨会话）</td><td class="center"><span class="lv w">△</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv s">●</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv y">○</span></td><td class="center"><span class="lv w">△</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="callout c-ok"><strong>矩阵读法：</strong>本产品在「主动提问澄清、天气、预算、地图」上可做到强；但在「住宿、实时价格/库存、预订、行中服务、人工专家」上结构性缺位——这正是一期「不做交易闭环」的取舍，应通过「导流到 OTA / 人工」或二期补齐来对冲。</div>
+    </section>
+
+    <!-- 4 -->
+    <section id="s4">
+      <h2><span class="n">4</span>标配功能与独有创新</h2>
+
+      <h3>4.1 行业标配（5 款几乎全有，用户已形成预期）</h3>
+      <ul>
+        <li><strong>AI 行程生成</strong>：按目的地/天数/偏好产出逐日行程，是所有产品的入场券。</li>
+        <li><strong>偏好 / 风格定制</strong>：人文、自然、城市、预算档等风格化生成。</li>
+        <li><strong>景点 + 美食推荐</strong>：行程内或独立推荐，内容底座。</li>
+        <li><strong>预算的呈现</strong>：或独立估算、或融入方案（同程/马蜂窝/飞猪更明确）。</li>
+        <li><strong>行程可修改</strong>：至少支持多轮微调，多数支持拖动/重排。</li>
+        <li><strong>地图或路线呈现</strong>：规划结果可视化。</li>
+        <li><strong>多语种能力</strong>：面向入境游与出境游的翻译/多语言。</li>
+      </ul>
+      <div class="callout c-warn"><strong>结论：</strong>标配功能已是「不能没有」的底线；仅靠标配无法差异化，必须在「规划深度、呈现体验、防幻觉、成本结构」上找差异。</div>
+
+      <h3>4.2 各家独有创新功能</h3>
+      <div class="scroll-x">
+      <table>
+        <thead><tr><th style="width:14%">产品</th><th style="width:30%">独有 / 领先功能</th><th style="width:20%">功能类型</th><th>创新价值</th></tr></thead>
+        <tbody>
+          <tr><td>携程</td><td>地图拖拽编辑行程 + 实时库存联动 + 规划转订单 + AI-ready 能力对外开放</td><td><span class="pill p-feat">特色</span></td><td>把「规划」和「交易基础设施」打通，体验顺滑、转化高</td></tr>
+          <tr><td>飞猪</td><td>多智能体协同（8 类专业助手）+ 行中基于位置的本地生活 + 客流热力图 + 代办值机退改</td><td><span class="pill p-feat">特色</span></td><td>从「规划」延伸到「途中办事」，Agent 能力最深</td></tr>
+          <tr><td>马蜂窝</td><td>主动提问澄清（选择题式）+ 真实内容反哺防幻觉 + 旅行性格诊断 + 指路人 1v1</td><td><span class="pill p-feat">特色</span></td><td>个性化澄清最细、内容可信度最高，最贴近「顾问感」</td></tr>
+          <tr><td>同程</td><td>手绘地图/行程日历 + 语音交互 + 17 语种 + 修改后一键重算最优路线</td><td><span class="pill p-feat">特色</span></td><td>呈现形式讨喜、重算能力解决「改了就不合理」痛点</td></tr>
+          <tr><td>Layla</td><td>人机结合（AI 起草 + 真人专家成交）+ PriceLock 锁价 + 订阅制</td><td><span class="pill p-paid">增值</span></td><td>订阅变现跑通、转化与信任由真人兜底</td></tr>
+          <tr><td>Mindtrip</td><td>Start Anywhere（链接/图片/PDF/视频一键起行程）+ 可视化灵感库</td><td><span class="pill p-feat">特色</span></td><td>降低冷启动门槛，灵感驱动转化</td></tr>
+          <tr><td>Wonderplan</td><td>预算友好 + 平价美食导向 + 免费 PDF 导出</td><td><span class="pill p-base">基础</span></td><td>抓住「穷游/预算敏感」细分人群</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section id="s5">
+      <h2><span class="n">5</span>结构化功能清单</h2>
+      <p class="lead">按「功能 → 类型（基础/特色/增值）→ 覆盖产品 → 核心价值 → 实现优劣」统一列出，可直接用于功能对标与优先级排序。</p>
+      <div class="scroll-x">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:4%">#</th>
+            <th style="width:17%">功能</th>
+            <th style="width:10%">功能类型</th>
+            <th style="width:18%">覆盖产品（代表）</th>
+            <th style="width:27%">核心价值</th>
+            <th>实现优劣 / 成熟度</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>对话式行程生成</td><td><span class="pill p-base">基础</span></td><td>全部 5 款</td><td>把「想去哪」快速变成逐日可执行计划，最高频入口</td><td>成熟；差异在速度（飞猪 20s）与深度（马蜂窝/同程）</td></tr>
+          <tr><td>2</td><td>偏好 / 风格定制</td><td><span class="pill p-base">基础</span></td><td>全部</td><td>让结果贴合人文/自然/亲子/预算等诉求</td><td>成熟；多为标签式，马蜂窝做到性格诊断更细</td></tr>
+          <tr><td>3</td><td>主动提问澄清</td><td><span class="pill p-feat">特色</span></td><td>马蜂窝（强）、同程/飞猪</td><td>先问清关键细节再生成，显著降低返工</td><td>马蜂窝选择题式体验好；可提升定制效率约 70%</td></tr>
+          <tr><td>4</td><td>行程可视化编辑 / 拖拽</td><td><span class="pill p-feat">特色</span></td><td>携程（强）、其他有</td><td>所见即所得调整顺序，承接「改行程」刚需</td><td>携程地图拖拽成熟；轻量产品多为文本修改</td></tr>
+          <tr><td>5</td><td>多轮修改 / 一键重排</td><td><span class="pill p-feat">特色</span></td><td>同程（强）、携程</td><td>改一处不推倒重来，保持行程合理性</td><td>同程「改后一键重算最优路线」体验领先</td></tr>
+          <tr><td>6</td><td>景点推荐</td><td><span class="pill p-base">基础</span></td><td>全部</td><td>内容底座，决定行程质量</td><td>成熟；须真实 POI 防幻觉</td></tr>
+          <tr><td>7</td><td>美食推荐</td><td><span class="pill p-base">基础</span></td><td>飞猪/马蜂窝（强）</td><td>高频刚需，提升「像本地人」体验</td><td>飞猪行中本地生活最深；Wonderplan 主打平价</td></tr>
+          <tr><td>8</td><td>攻略 / 内容问答</td><td><span class="pill p-feat">特色</span></td><td>马蜂窝（强）</td><td>签证/避坑/交通等长尾问题兜底</td><td>马蜂窝以真实游记反哺，可信度最高</td></tr>
+          <tr><td>9</td><td>旅行灵感 / 玩法</td><td><span class="pill p-feat">特色</span></td><td>飞猪/马蜂窝（强）</td><td>解决「不知道去哪」，拉新与促活</td><td>飞猪热力图、Mindtrip 灵感库表现突出</td></tr>
+          <tr><td>10</td><td>实时价格 / 库存</td><td><span class="pill p-base">基础</span></td><td>携程/飞猪/同程/Layla</td><td>让建议可落地，避免「说得好买不到」</td><td>OTA 供应链强；纯规划型（马蜂窝）弱</td></tr>
+          <tr><td>11</td><td>在线预订闭环</td><td><span class="pill p-feat">特色</span></td><td>携程/飞猪/同程</td><td>从规划到下单一步到位，商业变现核心</td><td>OTA 护城河；非交易型产品结构性缺位</td></tr>
+          <tr><td>12</td><td>行中服务（值机/退改/本地生活）</td><td><span class="pill p-feat">特色</span></td><td>飞猪（强）</td><td>把服务延伸到「途中」，提升留存与口碑</td><td>飞猪帮帮代办值机退改领先，其他多为客服</td></tr>
+          <tr><td>13</td><td>客流热力图</td><td><span class="pill p-feat">特色</span></td><td>飞猪</td><td>辅助错峰与目的地选择</td><td>飞猪独家能力，依赖平台客流数据</td></tr>
+          <tr><td>14</td><td>天气</td><td><span class="pill p-base">基础</span></td><td>各产品弱/间接</td><td>判断能否成行、穿什么、哪天户外</td><td>多为贴士级；接真实天气 API 者可做强（差异化机会）</td></tr>
+          <tr><td>15</td><td>预算估算</td><td><span class="pill p-base">基础</span></td><td>同程/马蜂窝/飞猪（强）</td><td>决策刚需，判断预算是否合适</td><td>同程预算规划、飞猪预算管理师较细；多为区间估算</td></tr>
+          <tr><td>16</td><td>地图可视化 / 路线</td><td><span class="pill p-base">基础</span></td><td>携程/同程（强）</td><td>理解空间分布，减少折返</td><td>携程拖拽地图成熟；同程手绘地图讨喜</td></tr>
+          <tr><td>17</td><td>多语种 / 翻译</td><td><span class="pill p-base">基础</span></td><td>同程（17 语种）</td><td>服务出境/入境游沟通</td><td>同程领先；其他为附带翻译</td></tr>
+          <tr><td>18</td><td>语音交互</td><td><span class="pill p-feat">特色</span></td><td>同程</td><td>免打字、降低使用门槛</td><td>同程已落地；其他以文本为主</td></tr>
+          <tr><td>19</td><td>分享 / 导出</td><td><span class="pill p-base">基础</span></td><td>多数有</td><td>社交传播与离线查看</td><td>Wonderplan 免费 PDF；日历导出（Mindtrip）</td></tr>
+          <tr><td>20</td><td>人工专家 / 定制师</td><td><span class="pill p-paid">增值</span></td><td>携程/马蜂窝/Layla</td><td>复杂需求兜底，提升转化与客单</td><td>付费增值；Layla 真人成交是付费核心</td></tr>
+          <tr><td>21</td><td>订阅 / 会员</td><td><span class="pill p-paid">增值</span></td><td>Layla Premium</td><td>不靠交易也能变现</td><td>$9.99/月、$49.99/年，含 PriceLock</td></tr>
+          <tr><td>22</td><td>锁价（PriceLock）</td><td><span class="pill p-paid">增值</span></td><td>Layla</td><td>决策期保价，降低流失</td><td>订阅专属，体验差异化明显</td></tr>
+          <tr><td>23</td><td>个性化记忆</td><td><span class="pill p-feat">特色</span></td><td>马蜂窝（越用越懂你）</td><td>减少重复输入，提升粘性</td><td>马蜂窝领先；其他多为单会话记忆</td></tr>
+          <tr><td>24</td><td>旅行性格诊断</td><td><span class="pill p-feat">特色</span></td><td>马蜂窝</td><td>把模糊偏好转成可用标签</td><td>马蜂窝独家，交互轻（几道选择题）</td></tr>
+          <tr><td>25</td><td>Start Anywhere（多模态起程）</td><td><span class="pill p-feat">特色</span></td><td>Mindtrip</td><td>从链接/图片/PDF/视频直接起行程，降冷启动</td><td>Mindtrip 独家；对多模态能力要求高</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section id="s6">
+      <h2><span class="n">6</span>对标启示（面向当前产品）</h2>
+      <h3>6.1 必须补的「标配」</h3>
+      <ul>
+        <li><strong>偏好/风格定制 + 主动提问澄清</strong>：这是我们已规划的优势项，应做成「选择题式澄清 + 旅行性格标签」向马蜂窝靠拢。</li>
+        <li><strong>景点/美食/攻略三件套</strong>：用真实 POI 数据集打底，明确「不编造」，把「防幻觉」做成卖点。</li>
+        <li><strong>多轮修改的一致性</strong>：借鉴同程「改后一键重算路线」，保证改一处仍合理。</li>
+      </ul>
+      <h3>6.2 可差异化的「空隙」</h3>
+      <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="callout c-ok" style="margin:0"><strong>天气做深</strong><br>竞品天气普遍是贴士级。接入和风天气做到「逐日 + 恶劣天气提示 + 穿衣建议」，是最轻的差异化点。</div>
+        <div class="callout c-ok" style="margin:0"><strong>预算做透</strong><br>五类拆分 + 假设透明 + 可改假设重算，对标 Wonderplan 的「预算友好」，服务预算敏感人群。</div>
+        <div class="callout c-ok" style="margin:0"><strong>轻量不推销</strong><br>OTA 产品强交易导向；我们以「一屏讲清计划 + 依据」为体验主张，做「不卖货的顾问」。</div>
+        <div class="callout c-ok" style="margin:0"><strong>成本/速度</strong><br>大厂 Agent 重、生成慢（同程数十秒）。用 LangGraph 单 Agent + 流式，把「首字快」和「生成快」做体感优势。</div>
+      </div>
+      <h3>6.3 结构性缺位的对冲</h3>
+      <table>
+        <thead><tr><th style="width:22%">缺口</th><th>对冲策略</th></tr></thead>
+        <tbody>
+          <tr><td>实时价格 / 库存 / 预订</td><td>一期不做交易；在行程卡片提供「去携程/飞猪比价」跳转，把缺口转为导流位（二期可接联盟 API）。</td></tr>
+          <tr><td>住宿推荐</td><td>一期可用轻量「住宿区域建议」（住哪个片区更方便）替代具体酒店，规避库存依赖。</td></tr>
+          <tr><td>人工专家</td><td>一期不做；在复杂需求处提示「建议联系专业定制师」，预留二期接入。</td></tr>
+          <tr><td>分享 / 导出</td><td>一期做轻量「行程图片/文本分享」，PDF/日历导出放二期。</td></tr>
+        </tbody>
+      </table>
+      <div class="callout c-warn"><strong>一句话结论：</strong>竞品的标配是「行程生成 + 推荐 + 编辑 + 地图」，护城河是「实时数据与交易闭环」。我们的机会不在拼交易，而在<strong>用更轻、更快、更防幻觉的对话式规划</strong>，把「天气、预算、主动澄清、呈现体验」做透，并以导流对冲交易缺口。</div>
+    </section>
+
+    <!-- 7 -->
+    <section id="s7">
+      <h2><span class="n">7</span>资料来源</h2>
+      <p class="small">以下为本次分析所依据的公开资料（检索时间 2026-12），功能细节可能随产品迭代变化，以官方为准。</p>
+      <ul class="small">
+        <li><a class="src" href="https://www.ctrip.com/tripplanner">携程 AI 行程助手 / Trip.Planner</a></li>
+        <li><a class="src" href="https://www.trip.com/newsroom/trip-com-launches-trip-planner-smart-itineraries-tailored-to-your-travel-style-with-real-time-recommendations/">Trip.com Newsroom · Trip Planner</a></li>
+        <li><a class="src" href="https://view.inews.qq.com/k/20250417A02XFE00">腾讯新闻 · 飞猪「问一问」</a></li>
+        <li><a class="src" href="http://www.dzwww.com/xinwen/shehuixinwen/202504/t20250418_15816936.htm">大众网 · 问一问 20 秒生成行程+实时比价+智能预订</a></li>
+        <li><a class="src" href="http://www.ce.cn/xwzx/gnsz/gdxw/202508/t20250821_2450106.shtml">中国经济网 · 飞猪问一问客流热力图</a></li>
+        <li><a class="src" href="https://view.inews.qq.com/a/20260813A0B0AJ00">腾讯新闻 · 飞猪帮帮（值机/退改）</a></li>
+        <li><a class="src" href="https://tech.gmw.cn/2025-04/28/content_37996830.htm">光明网 · 马蜂窝 AI 小蚂 / AI 路书</a></li>
+        <li><a class="src" href="http://gz.news.cn/20250703/304cb49075d547169d154485bfbb1e30/c.html">新华网 · 马蜂窝全栈 AI 产品矩阵与真实数据反哺</a></li>
+        <li><a class="src" href="https://view.inews.qq.com/a/20250711A06SK400">腾讯新闻 · AI 路书全面开放 / 旅行性格诊断</a></li>
+        <li><a class="src" href="https://view.inews.qq.com/k/20250711A06IOK00">腾讯新闻 · 马蜂窝 AI 路书主动提问式澄清</a></li>
+        <li><a class="src" href="https://m.huanqiu.com/article/4LhwjIhUrqy">环球网 · 同程程心 AI 接入 DeepSeek</a></li>
+        <li><a class="src" href="https://view.inews.qq.com/a/20250915A05FFU00">腾讯新闻 · 同程 DeepTrip 手绘地图/预算/实时房态</a></li>
+        <li><a class="src" href="http://www.hi.chinanews.com.cn/hnnew/2026-04-15/739246.html">中新网 · DeepTrip 2.0（17 语种/一键重算）</a></li>
+        <li><a class="src" href="https://layla.ai/zh/blog/destinations/best-app-to-plan-a-honeymoon">Layla · 订阅价格与 PriceLock</a></li>
+        <li><a class="src" href="https://layla.ai/plan/couple-trip-planner">Layla · 免费规划与预算说明</a></li>
+        <li><a class="src" href="https://stardrift.ai/resources/layla-ai">Stardrift · Layla 评测（人机结合/实时库存）</a></li>
+        <li><a class="src" href="https://stardrift.ai/resources/ja/mindtrip-review/">Stardrift · Mindtrip 评测（Start Anywhere/日历导出）</a></li>
+        <li><a class="src" href="https://zenvoya.ai/blog/mindtrip-vs-zenvoya">Zenvoya · Mindtrip 免费/佣金模式</a></li>
+        <li><a class="src" href="https://wonderplan.ai/">Wonderplan 官网（免费/预算友好）</a></li>
+        <li><a class="src" href="https://36kr.com/p/4018628440723591">36氪 · 飞猪帮帮与携程 AI 行程助手对比</a></li>
+        <li><a class="src" href="https://www.jiemian.com/article/13209951.html">界面新闻 · AI 旅游助手现状与争议</a></li>
+      </ul>
+    </section>
+
+    <p class="small" style="text-align:center;margin-top:24px">旅游助手 · 核心竞品功能分析报告 · 2026-12 · 功能随产品迭代可能变化，以官方为准</p>
+  </main>
+</div>
+</body>
+</html>

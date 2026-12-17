@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旅游助手 Agent 小程序 · PRD v1.0</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --paper: #ffffff;
+    --ink: #1c2430;
+    --ink-2: #4a5666;
+    --ink-3: #7a8798;
+    --line: #e3e7ed;
+    --brand: #0b7dda;
+    --brand-soft: #e8f2fd;
+    --accent: #12a67a;
+    --accent-soft: #e6f6f1;
+    --warn: #d9822b;
+    --warn-soft: #fdf1e3;
+    --danger: #d5483c;
+    --danger-soft: #fbeae8;
+    --p0: #d5483c;
+    --p1: #d9822b;
+    --p2: #7a8798;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(20,30,45,.05), 0 8px 24px rgba(20,30,45,.06);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .wrap { display: flex; max-width: 1240px; margin: 0 auto; gap: 28px; padding: 28px 22px 80px; }
+  /* Sidebar */
+  .toc {
+    position: sticky; top: 24px; align-self: flex-start;
+    width: 226px; flex-shrink: 0;
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 14px; box-shadow: var(--shadow);
+    max-height: calc(100vh - 48px); overflow: auto;
+  }
+  .toc h4 { margin: 0 0 10px; font-size: 12px; letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; }
+  .toc a { display: block; padding: 6px 10px; color: var(--ink-2); text-decoration: none; font-size: 13.5px; border-radius: 8px; }
+  .toc a:hover { background: var(--brand-soft); color: var(--brand); }
+  .toc a.sub { padding-left: 22px; font-size: 12.5px; color: var(--ink-3); }
+  /* Content */
+  .content { flex: 1; min-width: 0; }
+  .hero {
+    background: linear-gradient(135deg, #0b7dda 0%, #12a67a 100%);
+    color: #fff; border-radius: 16px; padding: 30px 32px; box-shadow: var(--shadow);
+  }
+  .hero h1 { margin: 0 0 8px; font-size: 27px; letter-spacing: .01em; }
+  .hero p { margin: 0; opacity: .92; font-size: 14.5px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; font-size: 13px; opacity: .95; }
+  .meta span b { font-weight: 600; }
+  section {
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 26px 30px; margin-top: 20px; box-shadow: var(--shadow);
+  }
+  section > h2 {
+    margin: 0 0 6px; font-size: 20px; display: flex; align-items: center; gap: 10px;
+  }
+  section > h2 .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 8px; background: var(--brand-soft);
+    color: var(--brand); font-size: 14px; font-weight: 700;
+  }
+  h3 { font-size: 16.5px; margin: 24px 0 8px; padding-left: 11px; border-left: 3px solid var(--brand); }
+  h4 { font-size: 14.5px; margin: 16px 0 6px; color: var(--ink); }
+  p { margin: 8px 0; color: var(--ink-2); }
+  ul, ol { margin: 8px 0; padding-left: 22px; color: var(--ink-2); }
+  li { margin: 4px 0; }
+  strong { color: var(--ink); font-weight: 600; }
+  code { background: #eef1f5; padding: 1px 6px; border-radius: 5px; font-size: 12.5px; color: #2b3a4d; font-family: "SF Mono", Menlo, Consolas, monospace; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+  th { background: #f2f5f9; color: var(--ink); font-weight: 600; }
+  tbody tr:nth-child(even) { background: #fafbfc; }
+  .badge { display: inline-block; padding: 1px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; }
+  .b-p0 { background: var(--danger-soft); color: var(--p0); }
+  .b-p1 { background: var(--warn-soft); color: var(--p1); }
+  .b-p2 { background: #eef1f5; color: var(--p2); }
+  .callout { border-radius: 10px; padding: 13px 16px; margin: 14px 0; font-size: 13.8px; }
+  .c-info { background: var(--brand-soft); border-left: 3px solid var(--brand); }
+  .c-warn { background: var(--warn-soft); border-left: 3px solid var(--warn); }
+  .c-ok { background: var(--accent-soft); border-left: 3px solid var(--accent); }
+  .c-danger { background: var(--danger-soft); border-left: 3px solid var(--danger); }
+  .tbd { color: var(--warn); font-weight: 700; font-size: 12.5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fcfdfe; }
+  .card h5 { margin: 0 0 6px; font-size: 14px; color: var(--ink); }
+  .card p { margin: 4px 0; font-size: 13px; }
+  .module-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .module-head .id { font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; color: var(--brand); font-weight: 700; background: var(--brand-soft); padding: 1px 8px; border-radius: 6px; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; font-size: 13px; }
+  .flow .node { background: var(--brand-soft); color: var(--brand); padding: 6px 12px; border-radius: 8px; font-weight: 600; }
+  .flow .arrow { color: var(--ink-3); font-weight: 700; }
+  .wire { background: #0f1720; border-radius: 22px; padding: 14px; max-width: 300px; margin: 12px 0; box-shadow: var(--shadow); }
+  .wire .screen { background: #fff; border-radius: 14px; overflow: hidden; font-size: 12px; }
+  .wire .bar { background: #eef1f5; padding: 6px 12px; font-size: 11px; color: var(--ink-3); display: flex; justify-content: space-between; }
+  .wire .chat { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .wire .msg { max-width: 82%; padding: 7px 10px; border-radius: 10px; line-height: 1.5; }
+  .wire .u { align-self: flex-end; background: var(--brand); color: #fff; }
+  .wire .a { align-self: flex-start; background: #eff3f8; color: var(--ink); }
+  .wire .input { margin-top: 6px; border-top: 1px solid var(--line); padding: 8px 10px; display: flex; gap: 6px; }
+  .wire .input .f { flex: 1; background: #f2f5f9; border-radius: 8px; padding: 6px 10px; color: var(--ink-3); }
+  .wire .input .s { background: var(--brand); color: #fff; border-radius: 8px; padding: 6px 12px; }
+  .small { font-size: 12.5px; color: var(--ink-3); }
+  @media (max-width: 900px) {
+    .toc { display: none; }
+    .wrap { padding: 16px 12px 60px; }
+    .grid2 { grid-template-columns: 1fr; }
+    section { padding: 20px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="toc">
+    <h4>目录</h4>
+    <a href="#s1">1 · 背景与目标</a>
+    <a href="#s2">2 · 竞品对比</a>
+    <a href="#s3">3 · 用户与产品契约</a>
+    <a href="#s4">4 · 范围</a>
+    <a href="#s5">5 · 信息架构</a>
+    <a href="#s6">6 · 功能需求</a>
+    <a class="sub" href="#fr1">FR-01 对话式行程生成</a>
+    <a class="sub" href="#fr2">FR-02 景点/美食推荐</a>
+    <a class="sub" href="#fr3">FR-03 天气查询</a>
+    <a class="sub" href="#fr4">FR-04 预算估算</a>
+    <a class="sub" href="#fr5">FR-05 实时翻译</a>
+    <a class="sub" href="#fr6">FR-06 攻略问答</a>
+    <a class="sub" href="#fr7">FR-07 行程多轮调整</a>
+    <a class="sub" href="#fr8">FR-08 地图可视化</a>
+    <a href="#s7">7 · 共享规则</a>
+    <a href="#s8">8 · 非功能需求</a>
+    <a href="#s9">9 · 待定问题</a>
+  </nav>
+
+  <main class="content">
+    <header class="hero">
+      <h1>旅游助手 Agent 小程序 · 产品需求文档</h1>
+      <p>一个以对话为主入口的 AI 旅行助手，覆盖「规划—推荐—途中」全链路，帮助用户在一段对话内完成从「想去哪」到「怎么去、玩什么、花多少」的决策。</p>
+      <div class="meta">
+        <span><b>版本</b> v1.0（一期 / MVP）</span>
+        <span><b>形态</b> 微信原生小程序</span>
+        <span><b>文档类型</b> 常规 PRD（Heavy）</span>
+        <span><b>状态</b> 评审稿</span>
+      </div>
+    </header>
+
+    <!-- 1 -->
+    <section id="s1">
+      <h2><span class="num">1</span>背景与目标</h2>
+      <p><strong>观察到的问题。</strong> 用户规划一次出行的真实成本不在「订票」这一瞬间，而在订票之前的反复搜索与拼凑：在多个 App 间比对景点攻略、查天气判断能否成行、估算预算、临时查翻译、途中还要确认路线。信息分散、需多处切换，用户很难在一处把行程想清楚并落地成可执行的计划。</p>
+      <p><strong>受影响的人与时刻。</strong> 计划出行 1–2 周的休闲旅行者，在「有目的地雏形、但还没定行程」的时刻最需要帮助；以及已在途中的旅行者，在「临时改计划、查天气、要翻译」的时刻需要快速答复。</p>
+      <p><strong>产品决策。</strong> 以「一个对话入口」承接旅行决策全链路：用户用自然语言表达需求，助手识别意图并调用对应工具（行程规划、推荐、天气、预算、翻译、问答），把结果以结构化卡片 + 对话解释的方式返回，并支持多轮调整与地图呈现。</p>
+      <p><strong>可观察的预期结果。</strong> 用户能在一次会话内产出一份可执行的行程（含每日安排、地点、预算区间、目的地天气），并能就地追问、调整、查看地图，无需切到其他 App 完成同类操作。</p>
+      <div class="callout c-info">
+        <strong>一期定位。</strong> 本期不追求「一站式预订闭环」，而聚焦「让用户把行程想清楚」。预订跳转、分享、比价等放进二期 backlog（见第 4 节）。
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section id="s2">
+      <h2><span class="num">2</span>竞品对比</h2>
+      <p>以下对比用于确定本产品的差异定位与一期功能取舍，结论直接影响第 4 节的范围决策。</p>
+      <table>
+        <thead>
+          <tr><th style="width:16%">产品</th><th style="width:26%">核心 AI 能力</th><th style="width:22%">强项</th><th>对本产品的启示</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>携程 Trip.Planner</strong></td>
+            <td>基于海量真实 POI 与库存生成行程，支持地图拖拽编辑、实时价格与一键预订。</td>
+            <td>数据与交易闭环最强，行程可直接转化为订单。</td>
+            <td>交易闭环是它的护城河，一期不硬拼预订，聚焦「规划体验」并预留预订跳转位。</td>
+          </tr>
+          <tr>
+            <td><strong>马蜂窝 AI 路书</strong></td>
+            <td>先问卷澄清偏好，再从行程/预算/景点/美食/交通/住宿/摄影/伴手礼九维度输出专业攻略，可记忆偏好。</td>
+            <td>攻略深度与「懂用户偏好」的个性化最突出。</td>
+            <td>偏好澄清（问卷/追问）应作为行程生成的前置步骤，并持久化用户偏好。</td>
+          </tr>
+          <tr>
+            <td><strong>飞猪 AI 行程助手</strong></td>
+            <td>整合大模型做灵感、行程规划、玩法推荐与产品挑选，主打秒级响应。</td>
+            <td>响应快、入口自然，适合灵感激发。</td>
+            <td>对话入口要「快」——首字尽快出现、流式输出，避免长时间等待。</td>
+          </tr>
+          <tr>
+            <td><strong>Layla（Expedia）</strong></td>
+            <td>对话式规划、路线优化避免走回头路、实时价格可直接预订。</td>
+            <td>路线优化（地理合理性）体验好。</td>
+            <td>行程要按地理位置聚类排布，减少折返——纳入行程生成的规则。</td>
+          </tr>
+          <tr>
+            <td><strong>Tripnotes</strong></td>
+            <td>对话生成行程并可微调。</td>
+            <td>轻量、可快速迭代行程。</td>
+            <td>多轮调整（FR-07）必须做好，改一处不能推倒重来。</td>
+          </tr>
+          <tr>
+            <td><strong>Wonderplan</strong></td>
+            <td>主打预算友好与平价美食推荐。</td>
+            <td>把「花钱」这层需求前置。</td>
+            <td>预算估算（FR-04）与平价美食推荐是差异化抓手。</td>
+          </tr>
+          <tr>
+            <td><strong>Roadtrippers Autopilot</strong></td>
+            <td>面向自驾/公路旅行，推荐沿途停靠点。</td>
+            <td>「沿途」视角与地图整合。</td>
+            <td>地图可视化（FR-08）要在行程中自然呈现，而非孤立功能。</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout c-ok">
+        <strong>共同高频模块（已验证的行业共识）。</strong> 行程生成与编辑、景点/美食推荐、天气时令、旅行翻译、攻略问答、预算管理、地图路线。本产品一期覆盖全部七类，以「对话 + 工具」统一承接，形成与竞品的差异：<strong>轻量、不推销、一屏之内把计划和依据讲清楚</strong>。
+      </div>
+      <div class="callout c-warn">
+        <strong>刻意不做的部分。</strong> 一期不做实时库存比价、支付预订、UGC 社区——这些是重资产能力，且与「学习生产级 Agent」的目标无关。
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="s3">
+      <h2><span class="num">3</span>用户与产品契约</h2>
+      <div class="grid2">
+        <div class="card">
+          <h5>主要用户</h5>
+          <p>计划出行 1–2 周的休闲旅行者（<span class="tbd">[Assumption]</span> 有明确的出行时间窗，但目的地细节未定）。</p>
+        </div>
+        <div class="card">
+          <h5>核心任务（Job）</h5>
+          <p>「帮我把这次旅行想清楚：去哪、几天、每天做什么、花多少钱、天气如何、怎么走。」</p>
+        </div>
+        <div class="card">
+          <h5>触发</h5>
+          <p>用户在小程序对话框输入自然语言需求，或点击首页快捷意图入口。</p>
+        </div>
+        <div class="card">
+          <h5>完成条件（用户可感知）</h5>
+          <p>对话内得到一份含每日安排、地点、预算区间、天气提示的行程，且可在会话内继续追问/调整/查看地图。</p>
+        </div>
+      </div>
+      <h3>信任契约</h3>
+      <p>本产品输出的是<strong>建议性行程</strong>，不是预订确认。所有 POI（景点/美食）必须来自确定的数据库，不允许大模型凭空编造地点；天气来自真实数据源；预算为<strong>估算区间</strong>而非精确报价。当信息不足时，助手应明确说明并提供可执行的下一步，而不是给出看似确定的错误答案。</p>
+    </section>
+
+    <!-- 4 -->
+    <section id="s4">
+      <h2><span class="num">4</span>范围</h2>
+      <h3>最小完整旅程（P0）</h3>
+      <div class="flow">
+        <span class="node">进入对话框</span><span class="arrow">→</span>
+        <span class="node">表达需求</span><span class="arrow">→</span>
+        <span class="node">澄清偏好</span><span class="arrow">→</span>
+        <span class="node">生成行程</span><span class="arrow">→</span>
+        <span class="node">查看预算/天气</span><span class="arrow">→</span>
+        <span class="node">多轮调整</span><span class="arrow">→</span>
+        <span class="node">地图查看</span>
+      </div>
+      <ul>
+        <li><strong>入口条件：</strong>打开小程序，进入聊天页。</li>
+        <li><strong>P0 动作：</strong>表达需求 → 必要澄清 → 生成行程 → 查看天气与预算 → 调整行程 → 查看地图。</li>
+        <li><strong>完成证据：</strong>页面出现结构化行程卡片（含每日/地点/预算/天气），用户可对其继续操作。</li>
+        <li><strong>关键失败恢复：</strong>若无法生成（信息不足/模型失败），展示明确的「还需要你补充 X」提示与重试入口，不白屏、不卡死。</li>
+      </ul>
+
+      <h3>优先级边界</h3>
+      <table>
+        <thead><tr><th style="width:10%">优先级</th><th style="width:26%">能力</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge b-p0">P0</span></td><td>对话式行程生成（FR-01）</td><td>最高频入口，决定留存。</td></tr>
+          <tr><td><span class="badge b-p0">P0</span></td><td>景点/美食推荐（FR-02）</td><td>内容核心，须基于真实 POI 数据集防幻觉。</td></tr>
+          <tr><td><span class="badge b-p0">P0</span></td><td>天气查询（FR-03）</td><td>和风天气真实 API，途中高频。</td></tr>
+          <tr><td><span class="badge b-p0">P0</span></td><td>行程多轮调整（FR-07）</td><td>决定行程是否可用、可采纳。</td></tr>
+          <tr><td><span class="badge b-p1">P1</span></td><td>预算估算（FR-04）</td><td>决策刚需，一期做区间估算。</td></tr>
+          <tr><td><span class="badge b-p1">P1</span></td><td>实时翻译（FR-05）</td><td>出境游痛点，独立工具即可。</td></tr>
+          <tr><td><span class="badge b-p1">P1</span></td><td>攻略问答（FR-06）</td><td>签证/交通/避坑类通用问答。</td></tr>
+          <tr><td><span class="badge b-p1">P1</span></td><td>地图可视化（FR-08）</td><td>承接行程的地理呈现。</td></tr>
+          <tr><td><span class="badge b-p2">P2</span></td><td>预订跳转、行程分享/导出、多城市比价、UGC 社区</td><td>二期 backlog，本期不做。</td></tr>
+        </tbody>
+      </table>
+      <div class="callout c-warn">
+        <strong>范围纪律。</strong> 用户提出「功能尽量全」，但一期严格冻结在上表 P0/P1 共 8 项。任何新增功能须替换或推后现有项，避免 MVP 失控。
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section id="s5">
+      <h2><span class="num">5</span>信息架构</h2>
+      <ul>
+        <li><strong>首页：</strong>快捷意图入口（生成行程 / 推荐 / 查天气 / 翻译）、最近会话。</li>
+        <li><strong>聊天页（核心）：</strong>消息流 + 输入框；AI 回复中可内嵌结构化卡片（行程卡、天气卡、推荐卡、预算卡）。</li>
+        <li><strong>行程详情：</strong>按天展开的时间轴 + 地图入口。</li>
+        <li><strong>地图页：</strong>标记行程 POI 并连线。</li>
+      </ul>
+      <div class="wire">
+        <div class="screen">
+          <div class="bar"><span>旅游助手</span><span>···</span></div>
+          <div class="chat">
+            <div class="msg u">帮我规划 10 月去成都 4 天的行程</div>
+            <div class="msg a">好的～先确认两点：预算大概多少？偏好人文还是自然？</div>
+            <div class="msg u">中等预算，人文为主</div>
+            <div class="msg a">已为你生成 4 天行程卡片，含预算区间与天气提示 👇</div>
+          </div>
+          <div class="input"><div class="f">输入你的需求…</div><div class="s">发送</div></div>
+        </div>
+      </div>
+      <p class="small">示意图：聊天页为唯一主入口，结构化结果以卡片内嵌在消息流中。</p>
+    </section>
+
+    <!-- 6 -->
+    <section id="s6">
+      <h2><span class="num">6</span>功能需求</h2>
+
+      <!-- FR-01 -->
+      <div id="fr1">
+        <h3 class="module-head"><span class="id">FR-01</span>对话式行程生成 <span class="badge b-p0">P0</span></h3>
+        <h4>目的</h4>
+        <p>让用户在自然语言对话中，从「有目的地雏形」到「拿到一份可执行的多日行程」。</p>
+        <h4>触发</h4>
+        <p>用户在聊天页输入含行程意图的内容（如「规划去 X 玩 N 天」），或点击首页「生成行程」入口。</p>
+        <h4>处理规则</h4>
+        <ol>
+          <li><strong>要素抽取：</strong>从输入中识别目的地、天数、出行时间、同行人、偏好。缺失关键要素（目的地/天数）时，先追问（一次问 1–2 点，不连问大段），不直接生成。</li>
+          <li><strong>偏好澄清：</strong>参考马蜂窝「问卷澄清」思路，对预算档位、人文/自然/亲子等偏好做轻量确认；已知的偏好从用户画像读取，不重复问。</li>
+          <li><strong>生成规则：</strong>按天生成，每天含时段（上午/下午/晚上）→ 地点 → 活动 → 交通方式 → 备注；地点必须来自 POI 数据集（FR-02 数据源），按地理位置聚类排布以减少折返。</li>
+          <li><strong>约束：</strong>单日行程地点数量有上限（<span class="tbd">[TBD]</span> 默认 3–4 个主地点）；必须为每天配一条天气提示（调用 FR-03）。</li>
+        </ol>
+        <h4>结果与状态</h4>
+        <p>输出结构化行程卡片：头部（目的地·天数·日期区间）、按天可折叠时间轴、每日天气条、底部「预算估算按钮（联动 FR-04）与「查看地图」按钮（联动 FR-08）。行程写入当前会话，可被 FR-07 调整。</p>
+        <h4>字段（行程结构）</h4>
+        <table>
+          <thead><tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>destination</td><td>string</td><td>是</td><td>目的地城市</td></tr>
+            <tr><td>days</td><td>int</td><td>是</td><td>天数（1–15，超出提示拆分）</td></tr>
+            <tr><td>start_date</td><td>date</td><td>否</td><td>出行日期，缺省为「未指定」</td></tr>
+            <tr><td>days[].slots[]</td><td>list</td><td>是</td><td>时段安排：time/place/activity/transport/note</td></tr>
+            <tr><td>preferences</td><td>object</td><td>否</td><td>预算档、主题偏好等</td></tr>
+          </tbody>
+        </table>
+        <h4>异常</h4>
+        <ul>
+          <li>目的地不在 POI 数据集覆盖范围：明确告知「暂未覆盖该城市」，可提供相邻已覆盖城市建议，不编造行程。</li>
+          <li>生成失败/超时：显示「生成失败，点此重试」，保留用户已输入要素。</li>
+        </ul>
+      </div>
+
+      <!-- FR-02 -->
+      <div id="fr2">
+        <h3 class="module-head"><span class="id">FR-02</span>景点 / 美食推荐 <span class="badge b-p0">P0</span></h3>
+        <h4>目的</h4>
+        <p>在行程或独立提问中，给出基于真实数据、可按条件筛选的景点与美食建议。</p>
+        <h4>触发</h4>
+        <p>用户问「成都有什么必去」「推荐几家本地人吃的火锅」，或行程生成过程中被调用。</p>
+        <h4>处理规则</h4>
+        <ol>
+          <li><strong>数据来源：</strong>只从 POI 数据集检索（含名称、类别、评分、简介、经纬度、标签、人均/价位），<strong>禁止大模型直接编造 POI</strong>。</li>
+          <li><strong>筛选维度：</strong>城市 + 类别（景点/美食）+ 标签（人文/自然/亲子/平价等）+ 评分阈值。</li>
+          <li><strong>输出：</strong>每条含名称、类别、评分、一句话亮点、位置；默认返回 3–6 条，支持「换一批」。</li>
+          <li><strong>平价偏好：</strong>若用户表达预算敏感，优先返回低价位美食（参考 Wonderplan 思路）。</li>
+        </ol>
+        <h4>结果与状态</h4>
+        <p>返回推荐卡片列表，每条可点击展开详情；在行程上下文中，推荐结果可直接「加入行程某天」（联动 FR-07）。</p>
+        <h4>异常</h4>
+        <ul>
+          <li>数据集无匹配：返回「该条件下暂无推荐」，并放宽建议（如去掉某标签）。</li>
+          <li>结果为空或过少：提示可调整筛选条件，不返回占位假数据。</li>
+        </ul>
+      </div>
+
+      <!-- FR-03 -->
+      <div id="fr3">
+        <h3 class="module-head"><span class="id">FR-03</span>天气查询 <span class="badge b-p0">P0</span></h3>
+        <h4>目的</h4>
+        <p>给出目的地实时天气与未来多日预报，支撑「能不能去、穿什么、哪天适合户外」的判断。</p>
+        <h4>触发</h4>
+        <p>用户问「成都这周末天气」，或行程生成时按天自动附加天气。</p>
+        <h4>处理规则</h4>
+        <ol>
+          <li><strong>数据源：</strong>和风天气 API（真实数据）；城市名 → 经纬度 → 查询实时天气与逐日预报。</li>
+          <li><strong>展示：</strong>实时（温度/天气/风力/湿度）+ 逐日（日期/白天夜间天气/最高最低温）。</li>
+          <li><strong>行程联动：</strong>行程中每一天展示当天天气条；若某天有恶劣天气（暴雨/高温），在当日备注给出提示。</li>
+        </ol>
+        <h4>结果与状态</h4>
+        <p>返回天气卡片；错误时展示「天气服务暂不可用」并保留行程其余部分。</p>
+        <h4>异常</h4>
+        <ul>
+          <li>API 超时/限流：重试后仍失败则降级为「天气暂不可用」，不影响行程其他模块。</li>
+          <li>城市无法解析：提示用户确认城市名。</li>
+        </ul>
+      </div>
+
+      <!-- FR-04 -->
+      <div id="fr4">
+        <h3 class="module-head"><span class="id">FR-04</span>预算估算 <span class="badge b-p1">P1</span></h3>
+        <h4>目的</h4>
+        <p>给出一次行程的<strong>费用区间估算</strong>与构成拆分，帮助用户判断预算是否合适。</p>
+        <h4>处理规则</h4>
+        <ol>
+          <li><strong>构成：</strong>交通、住宿、餐饮、门票/活动、其他，五类拆分。</li>
+          <li><strong>计算规则：</strong>基于行程天数、同行人数、预算档位与 POI 价位给出区间（下限–上限），<strong>标明为估算</strong>（见共享规则 7.4）。</li>
+          <li><strong>输入：</strong>优先用行程要素；缺人数/档位时用默认值并注明假设。</li>
+        </ol>
+        <h4>结果与状态</h4>
+        <p>返回预算卡片：总额区间 + 五类拆分条形/表格 + 「基于以下假设」说明。</p>
+        <h4>异常</h4>
+        <ul>
+          <li>缺少关键假设：展示默认假设并允许用户「修改假设后重算」。</li>
+        </ul>
+      </div>
+
+      <!-- FR-05 -->
+      <div id="fr5">
+        <h3 class="module-head"><span class="id">FR-05</span>实时翻译 <span class="badge b-p1">P1</span></h3>
+        <h4>目的</h4>
+        <p>解决出境游中的语言沟通问题：中↔目标语言互译。</p>
+        <h4>处理规则</h4>
+        <ol>
+          <li>识别源语言与目标语言（默认中文↔英/日/韩/泰等常见语言，<span class="tbd">[TBD]</span> 具体语言集）。</li>
+          <li>输出译文 + 可选发音提示（拼音/罗马音），便于口头沟通。</li>
+          <li>长文本分段翻译，保持语义完整。</li>
+        </ol>
+        <h4>结果与状态</h4>
+        <p>返回双语对照结果；可「复制译文」。</p>
+        <h4>异常</h4>
+        <ul><li>语言不支持：提示支持的语言列表。</li></ul>
+      </div>
+
+      <!-- FR-06 -->
+      <div id="fr6">
+        <h3 class="module-head"><span class="id">FR-06</span>旅行攻略问答 <span class="badge b-p1">P1</span></h3>
+        <h4>目的</h4>
+        <p>回答签证、交通、当地习俗、避坑等通用问题，作为兜底意图。</p>
+        <h4>处理规则</h4>
+        <ol>
+          <li>识别为「问答/攻略」意图时走对话回答，不强行调用 POI/天气工具。</li>
+          <li>涉及强时效或强事实的内容（如签证政策、票价）须提示「以官方为准」，不给出可能过期的确定结论。</li>
+          <li>无法确定时明确说明不确定，并建议官方渠道。</li>
+        </ol>
+        <h4>结果与状态</h4>
+        <p>直接文本回答；必要时附来源提示。</p>
+        <h4>异常</h4>
+        <ul><li>问题超出旅行领域：礼貌收束到旅行范围。</li></ul>
+      </div>
+
+      <!-- FR-07 -->
+      <div id="fr7">
+        <h3 class="module-head"><span class="id">FR-07</span>行程多轮调整 <span class="badge b-p0">P0</span></h3>
+        <h4>目的</h4>
+        <p>让用户对已生成行程做局部修改，而不必推倒重来（参考 Tripnotes 的可微调体验）。</p>
+        <h4>触发</h4>
+        <p>用户在已有行程的会话中提出修改，如「把第三天换成自然景点」「去掉所有博物馆」。</p>
+        <h4>处理规则</h4>
+        <ol>
+          <li><strong>定位修改范围：</strong>识别改的是「整体/某天/某时段/某地点」。</li>
+          <li><strong>最小改动：</strong>只改动目标范围，其余保持不变；替换地点仍须来自 POI 数据集。</li>
+          <li><strong>一致性校验：</strong>修改后重算当日路线合理性（避免折返）与预算影响提示。</li>
+          <li><strong>版本：</strong>保留调整前后，可「撤回上一版」。</li>
+        </ol>
+        <h4>结果与状态</h4>
+        <p>返回更新后的行程卡片并高亮改动处；可在会话内「撤回」。</p>
+        <h4>异常</h4>
+        <ul>
+          <li>无法满足修改（如无匹配地点）：说明原因并给出最接近的替代。</li>
+          <li>指代不明：追问具体是哪一天/哪一项。</li>
+        </ul>
+      </div>
+
+      <!-- FR-08 -->
+      <div id="fr8">
+        <h3 class="module-head"><span class="id">FR-08</span>地图可视化 <span class="badge b-p1">P1</span></h3>
+        <h4>目的</h4>
+        <p>把行程中的地点在地图上直观呈现，帮助用户理解空间分布与路线。</p>
+        <h4>触发</h4>
+        <p>行程卡片上点击「查看地图」，或用户问「这些地方离得远吗」。</p>
+        <h4>处理规则</h4>
+        <ol>
+          <li>用小程序 <code>map</code> 组件标记当日/全程 POI，按天区分颜色或路径连线。</li>
+          <li>点位坐标来自 POI 数据集经纬度，不实时地理编码未知地点。</li>
+          <li>点击标记显示名称与活动摘要。</li>
+        </ol>
+        <h4>结果与状态</h4>
+        <p>打开地图页展示点位与连线；可切换「按天」视图。</p>
+        <h4>异常</h4>
+        <ul><li>无坐标数据：隐藏地图入口并说明。</li></ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section id="s7">
+      <h2><span class="num">7</span>共享规则</h2>
+
+      <h3>7.1 会话与多轮</h3>
+      <p>每个会话有唯一会话标识；用户消息与助手回复、工具结果持久化在会话内。刷新/重进后可续聊。用户可在首页看到最近会话并切换。会话隔离由后端按会话标识保证。</p>
+
+      <h3>7.2 意图路由</h3>
+      <p>每条用户输入先做意图识别，再路由到对应能力：行程生成/调整 → FR-01/FR-07；景点/美食 → FR-02；天气 → FR-03；预算 → FR-04；翻译 → FR-05；其他旅行问题 → FR-06。一次输入可命中多个意图（如「成都 4 天 + 天气」），按主意图生成、附带其他结果。</p>
+
+      <h3>7.3 流式与响应</h3>
+      <p>助手回复以流式方式逐步呈现（首字尽快出现），避免长时间无反馈；结构化卡片在文本生成完成后一次性渲染。弱网/流中断时保留已生成内容并提示「网络中断，可重试」。</p>
+
+      <h3>7.4 预算计算（唯一定义）</h3>
+      <p>预算 = 交通 + 住宿 + 餐饮 + 门票/活动 + 其他，每类给出「下限–上限」区间；总额为各类区间之和。所有金额以人民币计，标注「估算，仅供参考」，不作为报价。假设项（人数、档位、是否含往返大交通）须在卡片中显式列出。</p>
+
+      <h3>7.5 防幻觉（唯一定义）</h3>
+      <p>凡涉及具体地点（景点/餐厅）与天气，必须来自 POI 数据集或天气 API；大模型只负责组织与解释，不得新增未被数据支持的地点或数值。无法从数据获得时，须明确说明「未查询到」而非编造。</p>
+
+      <h3>7.6 错误与降级</h3>
+      <p>任一工具失败只影响该模块：天气失败不影响行程主体，推荐失败给出放宽建议，模型不可用时提示稍后重试。任何失败都不得导致白屏或会话卡死，必须提供重试或继续的出口。</p>
+
+      <h3>7.7 数据范围</h3>
+      <p>一期 POI 数据集覆盖若干热门城市（<span class="tbd">[TBD]</span> 首批 5–8 个城市：如北京、上海、成都、西安、杭州、重庆等）。未覆盖城市的行程/推荐请求须明确告知。</p>
+    </section>
+
+    <!-- 8 -->
+    <section id="s8">
+      <h2><span class="num">8</span>非功能需求</h2>
+      <table>
+        <thead><tr><th style="width:24%">维度</th><th>要求</th></tr></thead>
+        <tbody>
+          <tr><td>响应体验</td><td>对话流式输出，首字延迟尽量短；单次行程生成在可接受等待内完成（<span class="tbd">[TBD]</span> 目标 ≤ 15s，长任务显示进度提示）。</td></tr>
+          <tr><td>兼容性</td><td>微信原生小程序；流式依赖基础库支持分块接收，须准备弱网/不支持的降级方案。</td></tr>
+          <tr><td>安全与隐私</td><td>第三方 API 密钥仅存于后端，小程序不直连；不采集与旅行无关的敏感个人信息；会话数据仅用于提供服务。</td></tr>
+          <tr><td>可用性</td><td>单模块故障可降级，整体对话不中断；关键失败均有明确提示与重试。</td></tr>
+          <tr><td>可维护性</td><td>意图、工具、提示词解耦，便于后续新增能力（如接入真实 POI/预订）。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 9 -->
+    <section id="s9">
+      <h2><span class="num">9</span>待定问题</h2>
+      <ul>
+        <li><span class="tbd">[TBD]</span> 一期 POI 数据集精确覆盖城市名单与数据字段来源。</li>
+        <li><span class="tbd">[TBD]</span> 翻译支持的目标语言集合。</li>
+        <li><span class="tbd">[TBD]</span> 单日行程地点数量上限与行程生成目标时延。</li>
+        <li><span class="tbd">[TBD]</span> 用户偏好画像的存储与是否跨会话记忆（参考马蜂窝「记住偏好」，一期是否落地待定）。</li>
+        <li><span class="tbd">[Assumption, TBD]</span> 用户以休闲旅行者为主、移动端使用为主。</li>
+      </ul>
+    </section>
+
+    <p class="small" style="text-align:center;margin-top:26px">旅游助手 Agent 小程序 · PRD v1.0 · 本文档为产品行为定义，不含技术实现方案</p>
+  </main>
+</div>
+</body>
+</html>

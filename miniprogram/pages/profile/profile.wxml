@@ -1,0 +1,105 @@
+<view class="page">
+  <view class="stbar" style="height: {{st}}px"></view>
+
+  <scroll-view class="scroll" scroll-y show-scrollbar="{{false}}" enhanced>
+    <view class="wrap">
+
+      <view class="pf-top">
+        <view class="pf-row">
+          <text class="kick">PROFILE · 个人中心</text>
+          <view class="btn btn-ghost btn-sm" bindtap="edit">编辑资料</view>
+        </view>
+        <view class="av">{{avatarText}}</view>
+        <view class="pf-name">{{nickname}}</view>
+        <view class="pf-sub mono">{{subText}}</view>
+      </view>
+
+      <!-- 微信登录 -->
+      <view
+        class="pf-auth"
+        style="display:flex;align-items:center;justify-content:space-between;gap:20rpx;margin:8rpx 0 30rpx;padding:24rpx;border-radius:20rpx;background:rgba(46,230,197,.07);border:1rpx solid rgba(46,230,197,.22);"
+      >
+        <view style="flex:1;min-width:0;">
+          <view style="font-size:28rpx;font-weight:600;color:#E9F1F7;">{{logged ? '已登录' : '微信一键登录'}}</view>
+          <view style="margin-top:6rpx;font-size:22rpx;color:#7C8B9F;">{{logged ? subText : '登录后行程自动保存，换设备也能找回'}}</view>
+        </view>
+        <view class="btn btn-primary btn-sm" wx:if="{{!logged}}" bindtap="onLogin">{{logging ? '登录中' : '立即登录'}}</view>
+        <view class="btn btn-ghost btn-sm" wx:else bindtap="onLogout">退出登录</view>
+      </view>
+
+      <!-- 统计 -->
+      <view class="stats">
+        <view class="stat">
+          <text class="stat-n mono">{{stats[0].n}}</text>
+          <text class="stat-l">旅程</text>
+        </view>
+        <view class="stat">
+          <text class="stat-n mono">{{stats[1].n}}</text>
+          <text class="stat-l">城市</text>
+        </view>
+        <view class="stat">
+          <text class="stat-n mono">{{stats[2].n}}</text>
+          <text class="stat-l">天数</text>
+        </view>
+      </view>
+
+      <!-- 偏好 -->
+      <view class="sec-head">
+        <text class="sec-title">旅行偏好</text>
+        <text class="mono">TAP TO EDIT</text>
+      </view>
+      <view class="pref-wrap">
+        <view
+          class="chip {{item.on ? 'on' : ''}}"
+          wx:for="{{prefs}}"
+          wx:key="k"
+          data-i="{{index}}"
+          bindtap="togglePref"
+        >{{item.k}}</view>
+      </view>
+      <view class="pref-hint">偏好会作为行程生成的默认条件，随时可改。</view>
+
+      <!-- 设置 -->
+      <view class="sec-head">
+        <text class="sec-title">设置</text>
+      </view>
+      <view class="list">
+        <view class="li" bindtap="onItem" data-k="account">
+          <view class="li-ico i-blue">安</view>
+          <text class="li-k">账号与安全</text>
+          <text class="li-v mono">已验证</text>
+          <view class="chev"></view>
+        </view>
+        <view class="li">
+          <view class="li-ico i-amber">醒</view>
+          <text class="li-k">通知提醒</text>
+          <switch class="li-switch" checked="{{notify}}" color="#2EE6C5" bindchange="onNotify" />
+        </view>
+        <view class="li" bindtap="onItem" data-k="dark">
+          <view class="li-ico i-violet">夜</view>
+          <text class="li-k">深色模式</text>
+          <text class="li-v mono">已开启</text>
+          <view class="chev"></view>
+        </view>
+        <view class="li" bindtap="onItem" data-k="cache">
+          <view class="li-ico i-mute">清</view>
+          <text class="li-k">清除本地缓存</text>
+          <text class="li-v mono">12.4 MB</text>
+          <view class="chev"></view>
+        </view>
+        <view class="li" bindtap="onItem" data-k="about">
+          <view class="li-ico i-aurora">关</view>
+          <text class="li-k">关于旅游助手</text>
+          <text class="li-v mono">v1.0.0</text>
+          <view class="chev"></view>
+        </view>
+      </view>
+
+      <view class="foot mono">STRUCTURED CLARITY · V3.0</view>
+      <view class="tail-space"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 为底部导航预留布局空间，内容不会滑到导航下面 -->
+  <view class="tab-gap"></view>
+</view>

@@ -1,0 +1,82 @@
+<view class="page">
+  <view class="stbar" style="height: {{st}}px"></view>
+
+  <scroll-view class="scroll" scroll-y show-scrollbar="{{false}}" enhanced>
+    <view class="wrap">
+
+      <!-- 问候行 -->
+      <view class="topline">
+        <view class="dot"></view>
+        <text class="greet">{{greet}}</text>
+        <text class="greet-extra">{{greetExtra}}</text>
+      </view>
+
+      <!-- 问候 / 标题 -->
+      <view class="hero">
+        <view class="display hero-h">今天，想去<text class="hl">哪儿</text>？</view>
+        <view class="hero-sub">说一句城市和天数，我把行程、天气、预算一次排好。</view>
+      </view>
+
+      <!-- 搜索 -->
+      <view class="search press" bindtap="goChat">
+        <view class="search-ico"></view>
+        <text class="search-ph">想去哪座城市？比如「成都 4 天」</text>
+        <view class="search-key">对话</view>
+      </view>
+
+      <!-- 意图入口 -->
+      <view class="sec-head">
+        <text class="sec-title">开始规划</text>
+        <text class="mono">04 ENTRIES</text>
+      </view>
+      <view class="grid">
+        <view
+          class="entry"
+          wx:for="{{entries}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onEntry"
+          hover-class="entry-hover"
+        >
+          <view class="glyph g-{{item.tone}}"><view class="glyph-i"></view></view>
+          <view class="entry-title">{{item.title}}</view>
+          <view class="entry-desc">{{item.desc}}</view>
+        </view>
+      </view>
+
+      <!-- 最近旅程 -->
+      <view class="sec-head">
+        <text class="sec-title">最近旅程</text>
+        <view class="sec-link" bindtap="goChat">
+          <text class="sec-link-t">全部 {{trips.length}} 条</text>
+          <view class="chev"></view>
+        </view>
+      </view>
+      <view
+        class="trip"
+        wx:for="{{trips}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="openDetail"
+        hover-class="trip-hover"
+      >
+        <view class="thumb {{item.tone}}">{{item.initial}}</view>
+        <view class="trip-body">
+          <view class="trip-title">{{item.title}}</view>
+          <view class="trip-meta">{{item.meta}}</view>
+        </view>
+        <view class="trip-right">
+          <text class="tag {{item.tagTone}}">{{item.tag}}</text>
+          <view class="chev"></view>
+        </view>
+      </view>
+
+      <view class="foot-hint mono" wx:if="{{!trips.length}}">还没有行程，去「对话」说一句目的地就能生成</view>
+      <view class="foot-hint mono" wx:else>AI 生成 · 仅供参考</view>
+      <view class="tail-space"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 为底部导航预留布局空间，内容不会滑到导航下面 -->
+  <view class="tab-gap"></view>
+</view>

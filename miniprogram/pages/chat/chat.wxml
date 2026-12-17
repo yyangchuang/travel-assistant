@@ -1,0 +1,154 @@
+<view class="page">
+  <view class="stbar" style="height: {{st}}px"></view>
+
+  <view class="navbar">
+    <view class="nb-back" bindtap="goHome"><view class="nb-arrow"></view></view>
+    <view class="nb-title">
+      <text class="nb-h">行程助手</text>
+      <text class="nb-s">DEEPSEEK · LIVE</text>
+    </view>
+    <view class="nb-ico-btn" bindtap="newChat"><view class="g-plus"></view></view>
+  </view>
+
+  <scroll-view
+    class="scroll"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+    scroll-into-view="{{anchor}}"
+    scroll-with-animation
+  >
+    <view class="ctx">
+      <text class="mono">{{ctxText}}</text>
+    </view>
+
+    <view class="stream">
+      <block wx:for="{{messages}}" wx:for-item="m" wx:key="id">
+
+        <!-- 用户 -->
+        <view class="msg-user" wx:if="{{m.type === 'user'}}">{{m.text}}</view>
+
+        <!-- AI -->
+        <block wx:if="{{m.type === 'ai'}}">
+          <text class="msg-label">AI</text>
+          <view class="msg-ai">{{m.text}}</view>
+        </block>
+
+        <!-- 输入中 -->
+        <view class="msg-ai msg-typing" wx:if="{{m.type === 'typing'}}">
+          <view class="typing"><view class="dot"></view><view class="dot"></view><view class="dot"></view></view>
+        </view>
+
+        <!-- 行程卡片 -->
+        <view class="card itin" wx:if="{{m.type === 'card'}}">
+          <view class="itin-head">
+            <view class="itin-head-l">
+              <text class="itin-title">{{m.card.title}}</text>
+              <text class="itin-sub mono">{{m.card.sub}}</text>
+            </view>
+            <text class="tag tag-blue">AI 生成</text>
+          </view>
+
+          <view class="seg day-seg">
+            <view
+              class="seg-i {{m.day === idx ? 'on' : ''}}"
+              wx:for="{{m.card.days}}"
+              wx:for-item="d"
+              wx:for-index="idx"
+              wx:key="label"
+              data-i="{{idx}}"
+              data-mid="{{m.id}}"
+              bindtap="switchDay"
+            >{{d.label}}</view>
+          </view>
+
+          <view class="wx">
+            <view class="wx-ico"></view>
+            <text class="wx-b">{{m.card.days[m.day].cond}} {{m.card.days[m.day].temp}}</text>
+            <text class="wx-tip">{{m.card.days[m.day].tip}}</text>
+          </view>
+
+          <view class="day-note">
+            <text class="mono">{{m.card.days[m.day].date}} · {{m.card.days[m.day].items.length}} 个地点</text>
+          </view>
+
+          <view class="tl">
+            <view class="tl-item" wx:for="{{m.card.days[m.day].items}}" wx:key="name">
+              <view class="tl-dot d-{{item.tone}}">{{item.no}}</view>
+              <view class="tl-body">
+                <view class="tl-top">
+                  <text class="tl-name">{{item.name}}</text>
+                  <text class="tl-time">{{item.time}}</text>
+                </view>
+                <view class="tl-desc">{{item.desc}}</view>
+              </view>
+            </view>
+          </view>
+
+          <view class="budget">
+            <view class="budget-top">
+              <text class="cap">{{m.card.budget.people}}</text>
+              <text class="budget-num">{{m.card.budget.total}}</text>
+            </view>
+            <view class="bar">
+              <view
+                class="bar-i {{p.c}}"
+                wx:for="{{m.card.budget.parts}}"
+                wx:for-item="p"
+                wx:key="k"
+                style="width: {{p.v}}%"
+              ></view>
+            </view>
+            <view class="legend">
+              <view class="legend-i" wx:for="{{m.card.budget.parts}}" wx:for-item="p" wx:key="k">
+                <view class="legend-d {{p.c}}"></view>
+                <text>{{p.k}}</text>
+              </view>
+            </view>
+          </view>
+
+          <view class="itin-acts">
+            <view class="btn btn-primary btn-sm" bindtap="openMap">看地图</view>
+            <view class="btn btn-ghost btn-sm" bindtap="tweak">继续调整</view>
+          </view>
+        </view>
+
+        <!-- 快捷追问 -->
+        <view class="chip-row" wx:if="{{m.type === 'chips'}}">
+          <view
+            class="chip"
+            wx:for="{{m.items}}"
+            wx:for-item="c"
+            wx:key="*this"
+            data-t="{{c}}"
+            bindtap="onChip"
+          >{{c}}</view>
+        </view>
+
+      </block>
+
+      <view id="anchorA" class="anchor"></view>
+      <view id="anchorB" class="anchor"></view>
+    </view>
+  </scroll-view>
+
+  <view class="composer">
+    <view class="comp-in">
+      <input
+        class="comp-input"
+        value="{{draft}}"
+        bindinput="onInput"
+        bindconfirm="onSend"
+        confirm-type="send"
+        cursor-spacing="24"
+        placeholder="说说想法，比如「第三天换成自然」"
+        placeholder-class="comp-ph"
+      />
+      <view class="comp-send {{draft ? 'on' : ''}}" bindtap="onSend">
+        <view class="send-ico"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="tab-spacer"></view>
+</view>

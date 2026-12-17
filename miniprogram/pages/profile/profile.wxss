@@ -1,0 +1,206 @@
+.pf-top {
+  padding: 24rpx 0 8rpx;
+}
+
+.pf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.av {
+  width: 128rpx;
+  height: 128rpx;
+  margin-top: 24rpx;
+  border-radius: var(--r-pill);
+  background: linear-gradient(150deg, #2EE6C5 0%, #5B8BFF 55%, #9A7BFF 100%);
+  color: #04120F;
+  font-family: var(--font-display);
+  font-size: 52rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 0 0 4rpx rgba(46, 230, 197, .28),
+    0 0 60rpx rgba(46, 230, 197, .35),
+    0 20rpx 40rpx -20rpx rgba(0, 0, 0, .9);
+}
+
+.pf-name {
+  margin-top: 20rpx;
+  font-family: var(--font-display);
+  font-size: 46rpx;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+
+.pf-sub {
+  margin-top: 8rpx;
+  font-size: 18rpx;
+  letter-spacing: .14em;
+}
+
+/* 统计 */
+.stats {
+  display: flex;
+  margin-top: 32rpx;
+  padding: 28rpx 0;
+  background: var(--paper-3);
+  border: 2rpx solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.stat + .stat {
+  border-left: 2rpx solid var(--line);
+}
+
+.stat-n {
+  font-family: var(--font-mono);
+  font-size: 40rpx;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+
+.stat-l {
+  font-size: 20rpx;
+  color: var(--ink-3);
+}
+
+/* 偏好 */
+.pref-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.pref-hint {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  color: var(--ink-3);
+  line-height: 1.6;
+}
+
+/* 设置列表 */
+.list {
+  background: var(--paper-3);
+  border: 2rpx solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.li {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  min-height: 96rpx;
+  padding: 20rpx 24rpx;
+  transition: background var(--t-fast);
+}
+
+.li:active {
+  background: var(--paper-2);
+}
+
+.li + .li {
+  border-top: 2rpx solid var(--line);
+}
+
+.li-k {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--text);
+}
+
+.li-ico {
+  width: 64rpx;
+  height: 64rpx;
+  flex: none;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 24rpx;
+  font-weight: 700;
+  border: 2rpx solid transparent;
+}
+
+.i-aurora {
+  background: rgba(46, 230, 197, .13);
+  border-color: rgba(46, 230, 197, .26);
+  color: var(--aurora);
+}
+
+.i-blue {
+  background: rgba(91, 139, 255, .15);
+  border-color: rgba(91, 139, 255, .28);
+  color: #A6C1FF;
+}
+
+.i-violet {
+  background: rgba(154, 123, 255, .15);
+  border-color: rgba(154, 123, 255, .28);
+  color: #C6B5FF;
+}
+
+.i-amber {
+  background: rgba(255, 180, 84, .13);
+  border-color: rgba(255, 180, 84, .26);
+  color: var(--amber);
+}
+
+.i-mute {
+  background: rgba(255, 255, 255, .05);
+  border-color: var(--line);
+  color: var(--text-3);
+}
+
+.li-v {
+  font-size: 20rpx;
+  letter-spacing: .06em;
+}
+
+.li-switch {
+  transform: scale(.82);
+  transform-origin: right center;
+}
+
+.chev {
+  width: 14rpx;
+  height: 14rpx;
+  flex: none;
+  border-top: 3rpx solid var(--text-3);
+  border-right: 3rpx solid var(--text-3);
+  transform: rotate(45deg);
+}
+
+.foot {
+  margin-top: 48rpx;
+  text-align: center;
+  font-size: 18rpx;
+  letter-spacing: .24em;
+  color: var(--text-3);
+  opacity: .7;
+}
+
+.tail-space {
+  height: 24rpx;
+}
+
+.tab-gap {
+  flex: none;
+  height: calc(100rpx + env(safe-area-inset-bottom));
+}

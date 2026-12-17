@@ -1,0 +1,15 @@
+<!-- 自定义底部导航：通栏 -->
+<view class="tabbar">
+  <view
+    class="tb {{active === index ? 'on' : ''}}"
+    wx:for="{{list}}"
+    wx:key="text"
+    data-i="{{index}}"
+    bindtap="onTap"
+    hover-class="tb-hover"
+    hover-stay-time="80"
+  >
+    <view class="ico ico-{{item.icon}}"></view>
+    <text class="label">{{item.text}}</text>
+  </view>
+</view>

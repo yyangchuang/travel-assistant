@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>夜航 · 旅游助手小程序 · 全新 UI 设计 v2</title>
+<style>
+  :root {
+    --void: #05080f;
+    --void-2: #0a0f18;
+    --surface: rgba(255,255,255,.045);
+    --surface-2: rgba(255,255,255,.07);
+    --border: rgba(255,255,255,.09);
+    --border-2: rgba(255,255,255,.16);
+    --text: #eef3f8;
+    --text-2: #9aa8bb;
+    --text-3: #5f6b7d;
+    --aurora: #2ee6c5;
+    --blue: #5b8bff;
+    --violet: #9a7bff;
+    --amber: #ffb454;
+    --rose: #ff7a90;
+    --aurora-grad: linear-gradient(120deg, #2ee6c5 0%, #5b8bff 55%, #9a7bff 100%);
+    --sans: "Avenir Next", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: "DIN Alternate", "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    padding: 0 32px 120px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  /* 深空星云背景 */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 12% -8%, rgba(46,230,197,.16), transparent 60%),
+      radial-gradient(1000px 600px at 92% 2%, rgba(91,139,255,.16), transparent 58%),
+      radial-gradient(800px 600px at 50% 108%, rgba(154,123,255,.12), transparent 60%),
+      #05080f;
+  }
+  /* 星点 */
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 70% 20%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,.45), transparent),
+      radial-gradient(1.5px 1.5px at 85% 60%, rgba(46,230,197,.6), transparent),
+      radial-gradient(1px 1px at 55% 45%, rgba(255,255,255,.4), transparent),
+      radial-gradient(1px 1px at 15% 85%, rgba(255,255,255,.4), transparent),
+      radial-gradient(1.5px 1.5px at 78% 88%, rgba(91,139,255,.6), transparent);
+    background-repeat: repeat;
+    background-size: 500px 500px;
+  }
+  .board { max-width: 1260px; margin: 0 auto; position: relative; z-index: 1; }
+
+  /* ====== HEADER ====== */
+  .board-head { padding: 70px 0 40px; border-bottom: 1px solid var(--border); }
+  .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .34em; text-transform: uppercase; color: var(--aurora); display: flex; align-items: center; gap: 12px; }
+  .kicker::before { content: ""; width: 26px; height: 1px; background: var(--aurora); box-shadow: 0 0 8px var(--aurora); }
+  .board-head h1 { font-size: 56px; line-height: 1.05; letter-spacing: -.02em; margin: 18px 0 16px; font-weight: 600; max-width: 900px; }
+  .board-head h1 .grad { background: var(--aurora-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .board-head p { color: var(--text-2); font-size: 15px; max-width: 660px; line-height: 1.8; }
+
+  /* 竞品 UI 对比 */
+  .cmp-wrap { margin-top: 40px; }
+  .cmp-title { font-family: var(--mono); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--text-3); margin-bottom: 14px; }
+  .cmp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .cmp { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 15px; }
+  .cmp .top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .cmp .dot { width: 11px; height: 11px; border-radius: 4px; flex-shrink: 0; }
+  .cmp b { font-size: 13.5px; color: var(--text); }
+  .cmp .style { font-size: 11.5px; color: var(--text-2); line-height: 1.5; }
+  .cmp .limit { font-size: 11px; color: var(--rose); margin-top: 7px; }
+  .cmp-us { background: linear-gradient(140deg, rgba(46,230,197,.14), rgba(91,139,255,.1)); border-color: rgba(46,230,197,.35); }
+  .cmp-us .limit { color: var(--aurora); }
+
+  /* 设计方向 */
+  .direction { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 26px; }
+  .dtag { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--text-2); border: 1px solid var(--border-2); border-radius: 30px; padding: 6px 15px; display: flex; align-items: center; gap: 7px; }
+  .dtag i { width: 6px; height: 6px; border-radius: 50%; background: var(--aurora); box-shadow: 0 0 8px var(--aurora); }
+
+  .specs { display: flex; gap: 36px; flex-wrap: wrap; margin-top: 30px; }
+  .spec b { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .2em; color: var(--text-3); text-transform: uppercase; margin-bottom: 9px; }
+  .swatches { display: flex; gap: 8px; }
+  .swatch { width: 28px; height: 28px; border-radius: 9px; border: 1px solid rgba(255,255,255,.14); }
+  .spec .val { font-size: 14px; color: var(--text); }
+  .spec .val small { display: block; font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+
+  /* ====== STAGE ====== */
+  .stage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 52px 40px; margin-top: 64px; justify-items: center; }
+  .phone-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .phone {
+    width: 344px; height: 712px; border-radius: 48px; padding: 10px;
+    background: linear-gradient(160deg, #161b24, #05070b 70%);
+    border: 1px solid rgba(255,255,255,.1);
+    box-shadow: 0 40px 80px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(46,230,197,.06), 0 0 60px -20px rgba(46,230,197,.25), inset 0 1px 1px rgba(255,255,255,.12);
+    position: relative;
+    opacity: 0; transform: translateY(30px);
+    animation: rise .9s cubic-bezier(.2,.8,.2,1) forwards;
+    transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s;
+  }
+  .phone-wrap:nth-child(1) .phone { animation-delay: .05s; }
+  .phone-wrap:nth-child(2) .phone { animation-delay: .16s; }
+  .phone-wrap:nth-child(3) .phone { animation-delay: .27s; }
+  .phone-wrap:nth-child(4) .phone { animation-delay: .38s; }
+  .phone-wrap:nth-child(5) .phone { animation-delay: .49s; }
+  @keyframes rise { to { opacity: 1; transform: translateY(0); } }
+  .phone:hover { transform: translateY(-8px); box-shadow: 0 50px 90px -30px rgba(0,0,0,.95), 0 0 0 1px rgba(46,230,197,.18), 0 0 90px -18px rgba(46,230,197,.4), inset 0 1px 1px rgba(255,255,255,.14); }
+  .phone::before { content: ""; position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 104px; height: 24px; background: #000; border-radius: 0 0 15px 15px; z-index: 30; }
+  .screen { width: 100%; height: 100%; border-radius: 39px; overflow: hidden; background: #070b12; position: relative; display: flex; flex-direction: column; }
+  .screen::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background:
+    radial-gradient(420px 260px at 80% -6%, rgba(91,139,255,.18), transparent 65%),
+    radial-gradient(360px 240px at 0% 0%, rgba(46,230,197,.14), transparent 60%),
+    radial-gradient(300px 300px at 100% 100%, rgba(154,123,255,.08), transparent 60%);
+  }
+  .phone-label { margin-top: 20px; text-align: center; }
+  .phone-label b { font-size: 16px; display: block; color: var(--text); font-weight: 600; letter-spacing: .02em; }
+  .phone-label span { font-size: 12px; color: var(--text-3); font-family: var(--mono); letter-spacing: .04em; }
+
+  .statusbar { height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; font-size: 12px; font-weight: 600; color: var(--text); flex-shrink: 0; position: relative; z-index: 20; }
+  .statusbar .right { display: flex; gap: 5px; align-items: center; }
+  .statusbar .right i { width: 3px; height: 8px; background: var(--text); border-radius: 1px; display: inline-block; opacity: .8; }
+  .statusbar .net { font-size: 10px; margin: 0 4px 0 5px; font-family: var(--mono); }
+  .statusbar .battery { width: 22px; height: 11px; border: 1.5px solid var(--text); border-radius: 3px; position: relative; opacity: .85; }
+  .statusbar .battery::after { content:""; position:absolute; right:-4px; top:2.5px; width:2px; height:5px; background:var(--text); border-radius:0 1px 1px 0; }
+  .statusbar .battery::before { content:""; position:absolute; inset:1.5px; right:6px; background:var(--text); border-radius:1px; }
+
+  .scroll { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; z-index: 1; }
+  .scroll::-webkit-scrollbar { width: 0; }
+
+  .ico { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .label-xs { font-family: var(--mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--text-3); }
+  .sec-title { font-size: 15px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 10px; }
+  .sec-title .line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--border-2), transparent); }
+  .sec-title .more { font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+
+  /* glass */
+  .glass { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; backdrop-filter: blur(14px); }
+
+  /* ============ HOME ============ */
+  .home-top { padding: 14px 24px 0; }
+  .home-eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .home-eyebrow .live { width: 7px; height: 7px; border-radius: 50%; background: var(--aurora); box-shadow: 0 0 10px var(--aurora); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:.5; box-shadow:0 0 6px var(--aurora);} 50%{opacity:1; box-shadow:0 0 16px var(--aurora);} }
+  .home-greet { font-size: 31px; line-height: 1.24; letter-spacing: -.02em; font-weight: 600; margin-bottom: 6px; }
+  .home-greet .grad { background: var(--aurora-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .home-sub { font-size: 13px; color: var(--text-2); margin-bottom: 20px; }
+  .search { display: flex; align-items: center; gap: 11px; background: var(--surface); border: 1px solid var(--border-2); border-radius: 16px; padding: 14px 16px; color: var(--text-3); font-size: 13.5px; box-shadow: 0 0 0 1px rgba(46,230,197,.04), 0 10px 30px -14px rgba(0,0,0,.8); }
+  .search .ico { width: 18px; height: 18px; color: var(--aurora); }
+
+  .intent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+  .intent { border-radius: 18px; padding: 16px 16px 15px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; cursor: pointer; transition: transform .25s, border-color .25s, box-shadow .25s; }
+  .intent:hover { transform: translateY(-3px); border-color: var(--border-2); box-shadow: 0 16px 30px -16px rgba(0,0,0,.9); }
+  .intent .glow { position: absolute; right: -20px; top: -20px; width: 70px; height: 70px; border-radius: 50%; filter: blur(20px); opacity: .5; }
+  .intent .iw { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative; }
+  .intent .iw .ico { width: 20px; height: 20px; color: #05080f; }
+  .intent b { font-size: 14px; font-weight: 600; color: var(--text); }
+  .intent span { font-size: 11px; color: var(--text-3); }
+  .iw-a { background: linear-gradient(135deg, #2ee6c5, #34d399); box-shadow: 0 0 20px -4px rgba(46,230,197,.7); }
+  .iw-b { background: linear-gradient(135deg, #5b8bff, #7aa2ff); box-shadow: 0 0 20px -4px rgba(91,139,255,.7); }
+  .iw-c { background: linear-gradient(135deg, #9a7bff, #b49bff); box-shadow: 0 0 20px -4px rgba(154,123,255,.7); }
+  .iw-d { background: linear-gradient(135deg, #ffb454, #ff9d3d); box-shadow: 0 0 20px -4px rgba(255,180,84,.6); }
+  .g-a { background: #2ee6c5; } .g-b { background: #5b8bff; } .g-c { background: #9a7bff; } .g-d { background: #ffb454; }
+
+  .recent { padding: 28px 24px 100px; }
+  .ri { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 10px; cursor: pointer; transition: border-color .2s, transform .2s; }
+  .ri:hover { border-color: var(--border-2); transform: translateX(3px); }
+  .ri .thumb { width: 50px; height: 50px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+  .ri .thumb .ico { width: 22px; height: 22px; color: #05080f; }
+  .ri .meta { flex: 1; }
+  .ri .meta b { font-size: 14px; color: var(--text); display: block; margin-bottom: 2px; }
+  .ri .meta span { font-size: 11.5px; color: var(--text-3); }
+  .ri .go { color: var(--text-3); }
+  .t1 { background: linear-gradient(135deg, #2ee6c5, #34d399); box-shadow: 0 0 18px -4px rgba(46,230,197,.6); }
+  .t2 { background: linear-gradient(135deg, #5b8bff, #7aa2ff); box-shadow: 0 0 18px -4px rgba(91,139,255,.6); }
+
+  .tabbar { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 60px; background: rgba(10,15,24,.72); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 22px; display: flex; align-items: center; justify-content: space-around; z-index: 20; box-shadow: 0 10px 30px -12px rgba(0,0,0,.9); }
+  .tabbar .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--text-3); cursor: pointer; transition: color .2s; }
+  .tabbar .tab .ico { width: 21px; height: 21px; }
+  .tabbar .tab.active { color: var(--aurora); }
+  .tabbar .tab.active .ico { filter: drop-shadow(0 0 6px rgba(46,230,197,.7)); }
+
+  /* ============ CHAT ============ */
+  .chat-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 20px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0; position: relative; z-index: 5; }
+  .chat-bar .title { text-align: center; }
+  .chat-bar .title b { font-size: 15px; display: block; color: var(--text); }
+  .chat-bar .title span { font-size: 10.5px; color: var(--text-3); display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); }
+  .chat-bar .title .live { width: 6px; height: 6px; border-radius: 50%; background: var(--aurora); box-shadow: 0 0 8px var(--aurora); animation: pulse 1.8s infinite; }
+  .chat-stream { padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 12px; }
+  .bubble { max-width: 85%; font-size: 13.5px; line-height: 1.6; padding: 11px 14px; border-radius: 18px; }
+  .b-user { align-self: flex-end; background: linear-gradient(135deg, #2ee6c5, #3fbfae); color: #05121a; border-bottom-right-radius: 6px; font-weight: 500; box-shadow: 0 8px 22px -8px rgba(46,230,197,.55); }
+  .b-ai { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 6px; backdrop-filter: blur(12px); }
+  .b-ai .ai-tag { font-family: var(--mono); font-size: 10px; color: var(--aurora); letter-spacing: .12em; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .b-ai .ai-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--aurora); box-shadow: 0 0 8px var(--aurora); }
+
+  .itin-card { align-self: stretch; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; overflow: hidden; backdrop-filter: blur(16px); box-shadow: 0 20px 44px -24px rgba(0,0,0,.95); }
+  .itin-head { padding: 16px 16px 14px; background: linear-gradient(130deg, rgba(46,230,197,.22), rgba(91,139,255,.16) 60%, rgba(154,123,255,.12)); border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+  .itin-head::after { content:""; position:absolute; right:-40px; top:-50px; width:150px; height:150px; border-radius:50%; background: radial-gradient(circle, rgba(46,230,197,.4), transparent 70%); }
+  .itin-head .tag { font-family: var(--mono); font-size: 9.5px; letter-spacing: .22em; color: var(--aurora); text-transform: uppercase; }
+  .itin-head h3 { font-size: 21px; font-weight: 600; margin: 4px 0 9px; color: var(--text); letter-spacing: -.01em; }
+  .itin-head .facts { display: flex; gap: 15px; font-size: 11.5px; color: var(--text-2); }
+  .itin-head .facts span { display: flex; align-items: center; gap: 5px; }
+  .itin-head .ico { width: 14px; height: 14px; color: var(--aurora); }
+
+  .day-tabs { display: flex; gap: 7px; padding: 12px 14px 6px; overflow-x: auto; }
+  .day-tab { flex-shrink: 0; text-align: center; padding: 6px 13px; border-radius: 12px; font-size: 10.5px; color: var(--text-2); background: rgba(255,255,255,.04); border: 1px solid var(--border); cursor: pointer; transition: all .2s; }
+  .day-tab b { display: block; font-size: 13px; font-family: var(--mono); }
+  .day-tab.active { background: var(--aurora-grad); color: #05121a; border-color: transparent; box-shadow: 0 0 18px -4px rgba(46,230,197,.6); }
+  .day-tab.active b { color: #05121a; }
+
+  .timeline { padding: 6px 16px 12px; }
+  .tl-item { display: flex; gap: 12px; padding: 9px 0; position: relative; }
+  .tl-item:not(:last-child)::before { content:""; position:absolute; left:9px; top:28px; bottom:-4px; width:1.5px; background: linear-gradient(180deg, rgba(46,230,197,.5), rgba(91,139,255,.16)); }
+  .tl-dot { width: 19px; height: 19px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #05121a; z-index: 1; margin-top: 1px; }
+  .dot-a { background: #2ee6c5; box-shadow: 0 0 10px rgba(46,230,197,.7); }
+  .dot-b { background: #5b8bff; box-shadow: 0 0 10px rgba(91,139,255,.7); }
+  .dot-c { background: #9a7bff; box-shadow: 0 0 10px rgba(154,123,255,.7); }
+  .tl-body { flex: 1; }
+  .tl-body .time { font-family: var(--mono); font-size: 10px; color: var(--text-3); letter-spacing: .05em; }
+  .tl-body b { font-size: 13px; display: block; margin: 1px 0; color: var(--text); }
+  .tl-body .note { font-size: 11px; color: var(--text-2); line-height: 1.5; }
+  .tl-body .travel { font-size: 10.5px; color: var(--blue); margin-top: 3px; display: inline-flex; align-items: center; gap: 4px; }
+  .tl-body .travel .ico { width: 12px; height: 12px; }
+
+  .weather-chip { margin: 0 16px 12px; background: rgba(91,139,255,.1); border: 1px solid rgba(91,139,255,.28); border-radius: 13px; padding: 10px 13px; display: flex; align-items: center; gap: 10px; }
+  .weather-chip .ico { width: 20px; height: 20px; color: var(--blue); }
+  .weather-chip b { font-size: 12.5px; color: var(--text); }
+  .weather-chip span { font-size: 10.5px; color: var(--text-2); margin-left: auto; }
+
+  .itin-actions { display: flex; gap: 8px; padding: 0 16px 15px; }
+  .itin-actions .btn { flex: 1; text-align: center; padding: 10px; border-radius: 12px; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; transition: transform .2s; }
+  .itin-actions .btn:active { transform: scale(.97); }
+  .btn-ghost { background: rgba(255,255,255,.05); color: var(--text); border: 1px solid var(--border-2); }
+  .btn-solid { background: var(--aurora-grad); color: #05121a; box-shadow: 0 8px 20px -8px rgba(46,230,197,.6); }
+  .itin-actions .ico { width: 15px; height: 15px; }
+
+  .budget-mini { align-self: stretch; background: rgba(255,180,84,.08); border: 1px solid rgba(255,180,84,.26); border-radius: 18px; padding: 14px 15px; }
+  .budget-mini .row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .budget-mini .label { font-family: var(--mono); font-size: 10px; color: var(--amber); font-weight: 600; letter-spacing: .1em; }
+  .budget-mini .amt { font-size: 20px; color: var(--text); font-family: var(--mono); }
+  .budget-mini .amt small { font-size: 11px; color: var(--text-3); }
+  .bars { display: flex; height: 8px; border-radius: 5px; overflow: hidden; gap: 2px; }
+  .bars i { display: block; height: 100%; }
+  .bars .k1 { background: #2ee6c5; } .bars .k2 { background: #5b8bff; } .bars .k3 { background: #9a7bff; } .bars .k4 { background: #ffb454; } .bars .k5 { background: #ff7a90; }
+  .legend { display: flex; gap: 10px; margin-top: 9px; flex-wrap: wrap; }
+  .legend span { font-size: 9.5px; color: var(--text-2); display: flex; align-items: center; gap: 4px; }
+  .legend i { width: 6px; height: 6px; border-radius: 2px; display: inline-block; }
+
+  .typing { align-self: flex-start; display: flex; gap: 4px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; border-bottom-left-radius: 6px; }
+  .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--aurora); animation: blink 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,60%,100%{opacity:.2;} 30%{opacity:1; box-shadow:0 0 8px var(--aurora);} }
+
+  .chat-input { flex-shrink: 0; padding: 10px 14px 18px; background: rgba(7,11,18,.6); backdrop-filter: blur(14px); border-top: 1px solid var(--border); display: flex; gap: 9px; align-items: center; position: relative; z-index: 5; }
+  .chat-input .field { flex: 1; background: rgba(255,255,255,.05); border: 1px solid var(--border); border-radius: 22px; padding: 12px 17px; font-size: 13px; color: var(--text-3); }
+  .chat-input .send { width: 42px; height: 42px; border-radius: 50%; background: var(--aurora-grad); color: #05121a; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 0 20px -4px rgba(46,230,197,.7); cursor: pointer; }
+  .chat-input .send .ico { width: 18px; height: 18px; color: #05121a; }
+
+  /* ============ DETAIL ============ */
+  .detail-hero { position: relative; padding: 16px 22px 26px; overflow: hidden; flex-shrink: 0; background: linear-gradient(150deg, rgba(46,230,197,.18), rgba(91,139,255,.14) 55%, rgba(10,15,24,0) 90%); border-bottom: 1px solid var(--border); }
+  .detail-hero::after { content:""; position:absolute; right:-60px; bottom:-90px; width:240px; height:240px; border-radius:50%; background: radial-gradient(circle, rgba(154,123,255,.28), transparent 70%); }
+  .detail-top { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; }
+  .detail-hero .tag { font-family: var(--mono); font-size: 10px; letter-spacing: .24em; color: var(--aurora); text-transform: uppercase; margin: 16px 0 6px; }
+  .detail-hero h2 { font-size: 32px; font-weight: 600; letter-spacing: -.02em; color: var(--text); }
+  .detail-hero .sub { font-size: 12px; color: var(--text-2); margin-top: 8px; display: flex; gap: 14px; }
+  .detail-hero .sub span { display: flex; align-items: center; gap: 5px; }
+  .detail-hero .sub .ico { width: 13px; height: 13px; color: var(--aurora); }
+
+  .detail-tabs { display: flex; gap: 26px; padding: 0 22px; border-bottom: 1px solid var(--border); flex-shrink: 0; position: relative; z-index: 3; }
+  .dt { padding: 13px 0 11px; font-size: 13px; color: var(--text-3); position: relative; cursor: pointer; }
+  .dt.active { color: var(--text); font-weight: 600; }
+  .dt.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--aurora-grad); border-radius: 2px; box-shadow: 0 0 10px rgba(46,230,197,.7); }
+
+  .detail-body { padding: 18px 20px 100px; }
+  .day-block { margin-bottom: 22px; }
+  .day-head { display: flex; align-items: baseline; gap: 11px; margin-bottom: 12px; }
+  .day-head .dnum { font-family: var(--mono); font-size: 24px; background: var(--aurora-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; line-height: 1; }
+  .day-head .dinfo b { font-size: 14px; display: block; color: var(--text); }
+  .day-head .dinfo span { font-size: 11px; color: var(--text-3); }
+  .day-head .wx { margin-left: auto; font-size: 11px; color: var(--blue); display: flex; align-items: center; gap: 4px; font-family: var(--mono); }
+  .day-head .wx .ico { width: 15px; height: 15px; }
+
+  .dcard { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; margin-bottom: 9px; transition: border-color .2s; }
+  .dcard:hover { border-color: var(--border-2); }
+  .dcard .t { font-family: var(--mono); font-size: 10px; color: var(--aurora); background: rgba(46,230,197,.1); padding: 3px 7px; border-radius: 6px; flex-shrink: 0; }
+  .dcard .c { flex: 1; }
+  .dcard .c b { font-size: 13px; display: block; color: var(--text); }
+  .dcard .c span { font-size: 11px; color: var(--text-2); }
+  .dcard .bar { width: 3px; align-self: stretch; border-radius: 3px; }
+
+  .budget-full { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin: 6px 0 22px; }
+  .budget-full .bf-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 15px; }
+  .budget-full .bf-head .lb { font-family: var(--mono); font-size: 10px; color: var(--amber); font-weight: 600; letter-spacing: .1em; }
+  .budget-full .bf-head .amt { font-family: var(--mono); font-size: 23px; color: var(--text); }
+  .budget-full .bf-head .amt small { font-size: 11px; color: var(--text-3); }
+  .bl { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 12px; }
+  .bl .nm { width: 40px; color: var(--text-2); flex-shrink: 0; }
+  .bl .track { flex: 1; height: 6px; background: rgba(255,255,255,.06); border-radius: 4px; overflow: hidden; }
+  .bl .track i { display: block; height: 100%; border-radius: 4px; }
+  .bl .val { width: 80px; text-align: right; color: var(--text); font-family: var(--mono); font-size: 10.5px; }
+  .assume { font-size: 10.5px; color: var(--text-3); margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--border); line-height: 1.6; }
+
+  .detail-cta { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; gap: 10px; z-index: 20; }
+  .detail-cta .cb { flex: 1; text-align: center; padding: 13px; border-radius: 16px; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: transform .2s; }
+  .detail-cta .cb:active { transform: scale(.97); }
+  .detail-cta .cb .ico { width: 17px; height: 17px; }
+  .cb-ghost { background: rgba(10,15,24,.8); backdrop-filter: blur(16px); border: 1px solid var(--border-2); color: var(--text); }
+  .cb-solid { background: var(--aurora-grad); color: #05121a; box-shadow: 0 10px 26px -8px rgba(46,230,197,.65); }
+
+  /* ============ MAP ============ */
+  .map-area { position: relative; flex: 1; background: radial-gradient(120% 90% at 50% 0%, #0c1a2a 0%, #070b12 60%, #05080f 100%); overflow: hidden; }
+  .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map-overlay-top { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; gap: 10px; align-items: center; z-index: 5; }
+  .map-search { flex: 1; background: rgba(10,15,24,.7); backdrop-filter: blur(16px); border: 1px solid var(--border-2); border-radius: 14px; padding: 10px 14px; font-size: 12px; color: var(--text-2); display: flex; align-items: center; gap: 8px; }
+  .map-search .ico { width: 16px; height: 16px; color: var(--aurora); }
+  .map-filter { width: 40px; height: 40px; border-radius: 13px; background: rgba(10,15,24,.7); backdrop-filter: blur(16px); border: 1px solid var(--border-2); display: flex; align-items: center; justify-content: center; color: var(--text); cursor: pointer; }
+  .map-pin { position: absolute; transform: translate(-50%,-100%); display: flex; flex-direction: column; align-items: center; animation: drop .7s cubic-bezier(.2,.8,.2,1) both; z-index: 4; }
+  .map-pin:nth-of-type(1) { animation-delay: .5s; } .map-pin:nth-of-type(2) { animation-delay: .65s; } .map-pin:nth-of-type(3) { animation-delay: .8s; }
+  @keyframes drop { from { opacity: 0; transform: translate(-50%,-150%); } to { opacity: 1; transform: translate(-50%,-100%); } }
+  .pin-badge { width: 30px; height: 30px; border-radius: 50% 50% 50% 2px; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; color: #05121a; font-size: 12px; font-weight: 700; }
+  .pin-badge span { transform: rotate(45deg); }
+  .pin-badge.pa { background: #2ee6c5; box-shadow: 0 0 18px rgba(46,230,197,.8); }
+  .pin-badge.pb { background: #5b8bff; box-shadow: 0 0 18px rgba(91,139,255,.8); }
+  .pin-badge.pc { background: #9a7bff; box-shadow: 0 0 18px rgba(154,123,255,.8); }
+  .pin-label { margin-top: 5px; background: rgba(5,8,15,.8); backdrop-filter: blur(8px); font-size: 9.5px; padding: 2px 8px; border-radius: 6px; color: var(--text); white-space: nowrap; border: 1px solid var(--border); font-weight: 600; }
+
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(10,15,24,.82); backdrop-filter: blur(24px); border-top: 1px solid var(--border-2); border-radius: 26px 26px 0 0; box-shadow: 0 -20px 50px -20px rgba(0,0,0,.95); padding: 8px 18px 22px; z-index: 6; }
+  .sheet .handle { width: 40px; height: 4px; background: var(--border-2); border-radius: 3px; margin: 4px auto 12px; }
+  .sheet .sheet-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .sheet .sheet-head b { font-size: 17px; color: var(--text); font-weight: 600; }
+  .sheet .sheet-head span { font-size: 10.5px; color: var(--text-3); font-family: var(--mono); }
+  .map-poi { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 10px; transition: background .2s; }
+  .map-poi:last-child { border-bottom: none; }
+  .map-poi:hover { background: rgba(255,255,255,.03); }
+  .map-poi .no { width: 26px; height: 26px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #05121a; flex-shrink: 0; }
+  .map-poi .info { flex: 1; }
+  .map-poi .info b { font-size: 13px; display: block; color: var(--text); }
+  .map-poi .info span { font-size: 11px; color: var(--text-3); }
+  .map-poi .dist { font-size: 11px; color: var(--aurora); font-weight: 700; font-family: var(--mono); }
+
+  /* ============ PROFILE ============ */
+  .profile-top { padding: 14px 24px 0; }
+  .profile-head { display: flex; align-items: center; gap: 15px; padding: 8px 0 22px; }
+  .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--aurora-grad); display: flex; align-items: center; justify-content: center; font-size: 26px; color: #05121a; font-weight: 700; flex-shrink: 0; box-shadow: 0 0 26px -4px rgba(46,230,197,.7); position: relative; }
+  .avatar::after { content:""; position:absolute; inset:-4px; border-radius:50%; border:1px solid rgba(46,230,197,.4); }
+  .profile-head .pn b { font-size: 20px; display: block; color: var(--text); font-weight: 600; }
+  .profile-head .pn span { font-size: 12px; color: var(--text-3); }
+  .prof-badge { margin-left: auto; font-family: var(--mono); font-size: 9.5px; color: var(--aurora); border: 1px solid rgba(46,230,197,.4); border-radius: 20px; padding: 4px 10px; font-weight: 600; letter-spacing: .08em; }
+
+  .stats { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px 0; margin-bottom: 24px; }
+  .stat { flex: 1; text-align: center; position: relative; }
+  .stat:not(:last-child)::after { content: ""; position: absolute; right: 0; top: 22%; bottom: 22%; width: 1px; background: var(--border); }
+  .stat b { font-family: var(--mono); font-size: 23px; display: block; color: var(--text); }
+  .stat span { font-size: 11px; color: var(--text-3); }
+
+  .prof-sec { margin-bottom: 24px; }
+  .pref-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+  .ptag { font-size: 12px; padding: 7px 14px; border-radius: 20px; font-weight: 600; border: 1px solid; }
+  .ptag.a { background: rgba(46,230,197,.1); color: var(--aurora); border-color: rgba(46,230,197,.3); }
+  .ptag.b { background: rgba(91,139,255,.1); color: var(--blue); border-color: rgba(91,139,255,.3); }
+  .ptag.c { background: rgba(154,123,255,.1); color: var(--violet); border-color: rgba(154,123,255,.3); }
+  .ptag.d { background: rgba(255,180,84,.1); color: var(--amber); border-color: rgba(255,180,84,.3); }
+
+  .setting-row { display: flex; align-items: center; gap: 13px; padding: 14px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-row .si { width: 36px; height: 36px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--aurora); flex-shrink: 0; }
+  .setting-row .si .ico { width: 18px; height: 18px; }
+  .setting-row .st { flex: 1; font-size: 13.5px; color: var(--text); }
+  .setting-row .sv { font-size: 12px; color: var(--text-3); }
+  .setting-row .ico.chev { width: 16px; height: 16px; color: var(--text-3); }
+
+  .profile-foot { padding: 0 24px 96px; text-align: center; }
+  .profile-foot .ver { font-family: var(--mono); font-size: 12px; color: var(--text-3); letter-spacing: .2em; }
+
+  @media (max-width: 1180px) {
+    .cmp-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 1080px) {
+    body { padding: 0 16px 90px; }
+    .stage { grid-template-columns: 1fr 1fr; }
+    .board-head h1 { font-size: 42px; }
+  }
+  @media (max-width: 740px) {
+    .stage { grid-template-columns: 1fr; }
+    .cmp-grid { grid-template-columns: 1fr 1fr; }
+    .board-head h1 { font-size: 32px; }
+    .board-head { padding-top: 44px; }
+  }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <header class="board-head">
+    <div class="kicker">Night Voyage · UI Redesign v2</div>
+    <h1>把旅行规划，<br>搬进<span class="grad">安静的夜里</span></h1>
+    <p>竞品把首页塞满 banner、广告与交易入口；我们反过来——用一个安静的深空界面，让「想清楚去哪」这件事成为主角。发光只用来指引，不用来推销。</p>
+
+    <div class="cmp-wrap">
+      <div class="cmp-title">Competitor UI Comparison · 竞品视觉语言</div>
+      <div class="cmp-grid">
+        <div class="cmp">
+          <div class="top"><span class="dot" style="background:#0086F6"></span><b>携程</b></div>
+          <div class="style">携程蓝 + 白，卡片密集，交易导向</div>
+          <div class="limit">信息密度高、广告位多</div>
+        </div>
+        <div class="cmp">
+          <div class="top"><span class="dot" style="background:#FF7A00"></span><b>飞猪</b></div>
+          <div class="style">金黄橙，类淘宝布局，促销氛围强</div>
+          <div class="limit">模块区分弱、易显杂乱</div>
+        </div>
+        <div class="cmp">
+          <div class="top"><span class="dot" style="background:#FFD200"></span><b>马蜂窝</b></div>
+          <div class="style">亮黄 + 蜜蜂 IP，活泼内容流</div>
+          <div class="limit">偏社区，规划感弱</div>
+        </div>
+        <div class="cmp">
+          <div class="top"><span class="dot" style="background:#E8DCCB"></span><b>Layla</b></div>
+          <div class="style">浅米色聊天式，像和懂旅行的朋友聊天</div>
+          <div class="limit">无深色模式，夜间刺眼</div>
+        </div>
+        <div class="cmp cmp-us">
+          <div class="top"><span class="dot" style="background:linear-gradient(135deg,#2ee6c5,#5b8bff)"></span><b>本产品 v2</b></div>
+          <div class="style">深空 + 极光，安静、发光、规划优先</div>
+          <div class="limit">差异化：夜间友好 · 无广告噪音</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="direction">
+      <span class="dtag"><i></i>深色夜航</span>
+      <span class="dtag"><i></i>极光发光</span>
+      <span class="dtag"><i></i>规划优先</span>
+      <span class="dtag"><i></i>零广告噪音</span>
+      <span class="dtag"><i></i>数据即指引</span>
+    </div>
+
+    <div class="specs">
+      <div class="spec">
+        <b>Palette</b>
+        <div class="swatches">
+          <span class="swatch" style="background:#2ee6c5;box-shadow:0 0 14px rgba(46,230,197,.6)"></span>
+          <span class="swatch" style="background:#5b8bff;box-shadow:0 0 14px rgba(91,139,255,.6)"></span>
+          <span class="swatch" style="background:#9a7bff"></span>
+          <span class="swatch" style="background:#ffb454"></span>
+          <span class="swatch" style="background:#0a0f18"></span>
+          <span class="swatch" style="background:#eef3f8"></span>
+        </div>
+      </div>
+      <div class="spec">
+        <b>Typography</b>
+        <div class="val">无衬线 · 几何感<small>PingFang SC / DIN Alternate</small></div>
+      </div>
+      <div class="spec">
+        <b>Motion</b>
+        <div class="val">错峰入场 · 极光呼吸<small>staggered reveal / glow pulse</small></div>
+      </div>
+      <div class="spec">
+        <b>Screen</b>
+        <div class="val">390 × 844<small>iOS · 微信小程序</small></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="stage">
+
+    <!-- 1 HOME -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar"><span>23:41</span><div class="right"><i style="height:5px"></i><i style="height:7px"></i><i style="height:9px"></i><span class="net">5G</span><span class="battery"></span></div></div>
+          <div class="scroll">
+            <div class="home-top">
+              <div class="home-eyebrow"><span class="live"></span><span class="label-xs">Plan at Night</span></div>
+              <div class="home-greet">今晚，<br>想去<span class="grad">哪里</span>？</div>
+              <div class="home-sub">说一句，我帮你把旅程想清楚</div>
+              <div class="search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>想去哪座城市？</div>
+              <div class="intent-grid">
+                <div class="intent"><span class="glow g-a"></span><div class="iw iw-a"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/><path d="M4 4v16"/></svg></div><b>行程规划</b><span>4 天怎么玩</span></div>
+                <div class="intent"><span class="glow g-b"></span><div class="iw iw-b"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></div><b>找景点</b><span>必去与美食</span></div>
+                <div class="intent"><span class="glow g-c"></span><div class="iw iw-c"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M9 3v1.5M9 13.5V15M3 9h1.5M13.5 9H15M4.8 4.8l1 1M12.2 12.2l1 1M13.2 4.8l-1 1M5.8 12.2l-1 1"/><path d="M17 19a3 3 0 0 0 0-6 4 4 0 0 0-7.6 1.2"/></svg></div><b>查天气</b><span>出行前看天</span></div>
+                <div class="intent"><span class="glow g-d"></span><div class="iw iw-d"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5h9M8.5 5v2c0 4-2 6-4.5 7"/><path d="M6.5 12c1.5 0 4 1 5.5 4"/><path d="M14 14h6M17 14c0 3-1.5 5-3 6"/><path d="M14 20c1.5-1 2.5-3 2.8-6"/></svg></div><b>翻译</b><span>出境沟通</span></div>
+              </div>
+            </div>
+            <div class="recent">
+              <div class="sec-title">你的旅程 <span class="line"></span><span class="more">ALL</span></div>
+              <div style="height:13px"></div>
+              <div class="ri"><div class="thumb t1"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.5 5.3L20 9l-4 3.9.9 5.6L12 16l-4.9 2.5.9-5.6L4 9l5.5-.7z"/></svg></div><div class="meta"><b>成都 · 4 天 3 晚</b><span>10 月 · 人文为主 · 昨天更新</span></div><svg class="ico go" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M9 6l6 6-6 6"/></svg></div>
+              <div class="ri"><div class="thumb t2"><svg class="ico" viewBox="0 0 24 24"><path d="M3 17l4-1 3-6 4 3 3-2 4 4"/><circle cx="7" cy="9" r="1.4"/></svg></div><div class="meta"><b>西安 · 3 天 2 晚</b><span>9 月 · 历史古城 · 3 天前</span></div><svg class="ico go" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M9 6l6 6-6 6"/></svg></div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab active"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg>首页</div>
+            <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>行程</div>
+            <div class="tab"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>我的</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label"><b>首页</b><span>Night Home</span></div>
+    </div>
+
+    <!-- 2 CHAT -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar"><span>23:41</span><div class="right"><i style="height:5px"></i><i style="height:7px"></i><i style="height:9px"></i><span class="net">5G</span><span class="battery"></span></div></div>
+          <div class="chat-bar">
+            <svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M15 6l-6 6 6 6"/></svg>
+            <div class="title"><b>成都 · 行程助手</b><span><span class="live"></span>正在输入</span></div>
+            <svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px;color:var(--text-2)"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
+          </div>
+          <div class="scroll">
+            <div class="chat-stream">
+              <div class="bubble b-user">帮我规划 10 月去成都 4 天，人文为主，中等预算</div>
+              <div class="bubble b-ai"><div class="ai-tag"><span class="dot"></span>VOYAGE AI</div>好嘞～10 月的成都正舒服。按「人文为主 + 中等预算」排了 4 天，附每日天气与预算区间。</div>
+              <div class="itin-card">
+                <div class="itin-head">
+                  <div class="tag">Itinerary · 4 Days</div>
+                  <h3>成都 · 4 天 3 晚</h3>
+                  <div class="facts"><span><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg>10.12 – 10.15</span><span><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2"/></svg>7 个地点</span></div>
+                </div>
+                <div class="day-tabs">
+                  <div class="day-tab active"><b>D1</b>10.12</div><div class="day-tab"><b>D2</b>10.13</div><div class="day-tab"><b>D3</b>10.14</div><div class="day-tab"><b>D4</b>10.15</div>
+                </div>
+                <div class="timeline">
+                  <div class="tl-item"><div class="tl-dot dot-a">1</div><div class="tl-body"><div class="time">09:30 · AM</div><b>宽窄巷子</b><div class="note">老成都街巷，青砖灰瓦，适合慢逛与小吃。</div><div class="travel"><svg class="ico" viewBox="0 0 24 24"><path d="M4 16l3-1 2-5 3 2 2-1 3 3"/><circle cx="7" cy="7" r="1.2"/></svg>步行 10 分钟</div></div></div>
+                  <div class="tl-item"><div class="tl-dot dot-b">2</div><div class="tl-body"><div class="time">14:00 · PM</div><b>武侯祠</b><div class="note">三国文化圣地，红墙竹影出片率高。</div><div class="travel"><svg class="ico" viewBox="0 0 24 24"><path d="M4 16l3-1 2-5 3 2 2-1 3 3"/><circle cx="7" cy="7" r="1.2"/></svg>打车 12 分钟</div></div></div>
+                  <div class="tl-item"><div class="tl-dot dot-c">3</div><div class="tl-body"><div class="time">18:30 · PM</div><b>锦里古街</b><div class="note">夜景与川味小吃，紧邻武侯祠。</div></div></div>
+                </div>
+                <div class="weather-chip"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M9 3.5v1M9 13.5v1M3.5 9h1M13.5 9h1M5 5l.8.8M12.2 12.2l.8.8M13 5l-.8.8M5.8 12.2l-.8.8"/><path d="M17 19a3 3 0 0 0 0-6 4 4 0 0 0-7.5 1.2"/></svg><b>多云 21° / 27°</b><span>适合户外 · 微风</span></div>
+                <div class="itin-actions"><div class="btn btn-ghost"><svg class="ico" viewBox="0 0 24 24"><path d="M3 17l4-1 3-6 4 3 3-2 4 4"/><circle cx="7" cy="9" r="1.2"/></svg>看地图</div><div class="btn btn-solid"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>调整行程</div></div>
+              </div>
+              <div class="budget-mini">
+                <div class="row"><div class="label">BUDGET · 2 人</div><div class="amt">¥3,200<small>–4,600</small></div></div>
+                <div class="bars"><i class="k1" style="width:34%"></i><i class="k2" style="width:28%"></i><i class="k3" style="width:20%"></i><i class="k4" style="width:12%"></i><i class="k5" style="width:6%"></i></div>
+                <div class="legend"><span><i style="background:#2ee6c5"></i>交通</span><span><i style="background:#5b8bff"></i>住宿</span><span><i style="background:#9a7bff"></i>餐饮</span><span><i style="background:#ffb454"></i>门票</span><span><i style="background:#ff7a90"></i>其他</span></div>
+              </div>
+              <div class="typing"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+          <div class="chat-input"><div class="field">把第三天换成自然景点…</div><div class="send"><svg class="ico" viewBox="0 0 24 24"><path d="M4 12l16-8-6 8 6 8z"/></svg></div></div>
+        </div>
+      </div>
+      <div class="phone-label"><b>聊天页</b><span>Voyage Chat</span></div>
+    </div>
+
+    <!-- 3 DETAIL -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="detail-hero">
+            <div class="statusbar" style="padding:0;height:24px"><span>23:41</span><div class="right"><i style="height:5px"></i><i style="height:7px"></i><i style="height:9px"></i><span class="net">5G</span><span class="battery"></span></div></div>
+            <div class="detail-top">
+              <svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M15 6l-6 6 6 6"/></svg>
+              <svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M4 12v8h16v-8"/><path d="M12 3v13M8 7l4-4 4 4"/></svg>
+            </div>
+            <div class="tag">Your Journey</div>
+            <h2>成都 · 人文四日</h2>
+            <div class="sub"><span><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg>10.12 – 10.15</span><span><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>4 天 · 3 晚</span></div>
+          </div>
+          <div class="detail-tabs"><div class="dt active">行程</div><div class="dt">预算</div><div class="dt">天气</div><div class="dt">笔记</div></div>
+          <div class="scroll">
+            <div class="detail-body">
+              <div class="day-block">
+                <div class="day-head"><span class="dnum">01</span><div class="dinfo"><b>10 月 12 日 · 周六</b><span>老城人文 · 3 个地点</span></div><span class="wx"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M9 3.5v1M9 13.5v1M3.5 9h1M13.5 9h1"/><path d="M17 19a3 3 0 0 0 0-6 4 4 0 0 0-7.5 1.2"/></svg>21°–27°</span></div>
+                <div class="dcard"><span class="t">09:30</span><div class="c"><b>宽窄巷子</b><span>青砖灰瓦 · 慢逛小吃</span></div><div class="bar" style="background:#2ee6c5"></div></div>
+                <div class="dcard"><span class="t">14:00</span><div class="c"><b>武侯祠</b><span>三国文化 · 红墙竹影</span></div><div class="bar" style="background:#5b8bff"></div></div>
+                <div class="dcard"><span class="t">18:30</span><div class="c"><b>锦里古街</b><span>夜景 · 川味小吃</span></div><div class="bar" style="background:#9a7bff"></div></div>
+              </div>
+              <div class="day-block">
+                <div class="day-head"><span class="dnum">02</span><div class="dinfo"><b>10 月 13 日 · 周日</b><span>博物馆与市井 · 2 个地点</span></div><span class="wx"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M9 3.5v1M9 13.5v1M3.5 9h1M13.5 9h1"/><path d="M17 19a3 3 0 0 0 0-6 4 4 0 0 0-7.5 1.2"/></svg>20°–25°</span></div>
+                <div class="dcard"><span class="t">10:00</span><div class="c"><b>四川博物院</b><span>巴蜀文明 · 免费预约</span></div><div class="bar" style="background:#2ee6c5"></div></div>
+                <div class="dcard"><span class="t">15:00</span><div class="c"><b>人民公园</b><span>鹤鸣茶社 · 盖碗茶</span></div><div class="bar" style="background:#5b8bff"></div></div>
+              </div>
+              <div class="budget-full">
+                <div class="bf-head"><div class="lb">BUDGET · 2 人估算</div><div class="amt">¥3,200<small>–4,600</small></div></div>
+                <div class="bl"><span class="nm">交通</span><div class="track"><i style="width:84%;background:#2ee6c5"></i></div><span class="val">¥1,100–1,500</span></div>
+                <div class="bl"><span class="nm">住宿</span><div class="track"><i style="width:72%;background:#5b8bff"></i></div><span class="val">¥900–1,200</span></div>
+                <div class="bl"><span class="nm">餐饮</span><div class="track"><i style="width:52%;background:#9a7bff"></i></div><span class="val">¥600–900</span></div>
+                <div class="bl"><span class="nm">门票</span><div class="track"><i style="width:30%;background:#ffb454"></i></div><span class="val">¥300–500</span></div>
+                <div class="bl"><span class="nm">其他</span><div class="track"><i style="width:16%;background:#ff7a90"></i></div><span class="val">¥300–500</span></div>
+                <div class="assume">基于 2 人、中等预算、含城际往返交通估算；实际以预订为准。</div>
+              </div>
+            </div>
+          </div>
+          <div class="detail-cta"><div class="cb cb-ghost"><svg class="ico" viewBox="0 0 24 24"><path d="M3 17l4-1 3-6 4 3 3-2 4 4"/><circle cx="7" cy="9" r="1.2"/></svg>地图</div><div class="cb cb-solid"><svg class="ico" viewBox="0 0 24 24"><path d="M4 12l16-8-6 8 6 8z"/></svg>继续调整</div></div>
+        </div>
+      </div>
+      <div class="phone-label"><b>行程详情</b><span>Journey Detail</span></div>
+    </div>
+
+    <!-- 4 MAP -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar"><span>23:41</span><div class="right"><i style="height:5px"></i><i style="height:7px"></i><i style="height:9px"></i><span class="net">5G</span><span class="battery"></span></div></div>
+          <div class="chat-bar" style="border-bottom:none;position:relative;z-index:6">
+            <svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M15 6l-6 6 6 6"/></svg>
+            <div class="title"><b>成都 · 星图</b><span>第 1 天 · 3 个地点</span></div>
+            <svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px;color:var(--text-2)"><path d="M12 3l2.5 5.3L20 9l-4 3.9.9 5.6L12 16l-4.9 2.5.9-5.6L4 9l5.5-.7z"/></svg>
+          </div>
+          <div class="map-area">
+            <svg class="map-svg" viewBox="0 0 340 540" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <pattern id="grid2" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="rgba(91,139,255,.09)" stroke-width="1"/></pattern>
+                <linearGradient id="route" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset="1" stop-color="#9a7bff"/></linearGradient>
+              </defs>
+              <rect width="340" height="540" fill="url(#grid2)"/>
+              <path d="M-20 360 C 70 320, 120 400, 200 368 S 320 320, 380 360" fill="none" stroke="rgba(91,139,255,.16)" stroke-width="20" stroke-linecap="round"/>
+              <ellipse cx="252" cy="120" rx="74" ry="52" fill="rgba(46,230,197,.06)"/>
+              <ellipse cx="58" cy="450" rx="64" ry="46" fill="rgba(154,123,255,.06)"/>
+              <path d="M122 158 C 162 178, 178 248, 212 280" fill="none" stroke="url(#route)" stroke-width="2.5" stroke-dasharray="5 7" stroke-linecap="round"/>
+              <path d="M212 280 C 238 310, 252 340, 242 374" fill="none" stroke="url(#route)" stroke-width="2.5" stroke-dasharray="5 7" stroke-linecap="round"/>
+            </svg>
+            <div class="map-overlay-top"><div class="map-search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>搜索附近地点</div><div class="map-filter"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></div></div>
+            <div class="map-pin" style="left:122px;top:158px"><div class="pin-badge pa"><span>1</span></div><div class="pin-label">宽窄巷子</div></div>
+            <div class="map-pin" style="left:212px;top:280px"><div class="pin-badge pb"><span>2</span></div><div class="pin-label">武侯祠</div></div>
+            <div class="map-pin" style="left:242px;top:374px"><div class="pin-badge pc"><span>3</span></div><div class="pin-label">锦里</div></div>
+            <div class="sheet">
+              <div class="handle"></div>
+              <div class="sheet-head"><b>第 1 天 · 3 个地点</b><span>约 4h · 6.2km</span></div>
+              <div class="map-poi"><div class="no" style="background:#2ee6c5">1</div><div class="info"><b>宽窄巷子</b><span>上午 09:30 · 老成都街巷</span></div><div class="dist">起点</div></div>
+              <div class="map-poi"><div class="no" style="background:#5b8bff">2</div><div class="info"><b>武侯祠</b><span>下午 14:00 · 三国文化</span></div><div class="dist">4.1km</div></div>
+              <div class="map-poi"><div class="no" style="background:#9a7bff">3</div><div class="info"><b>锦里古街</b><span>晚上 18:30 · 夜景小吃</span></div><div class="dist">0.6km</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label"><b>地图页</b><span>Star Map</span></div>
+    </div>
+
+    <!-- 5 PROFILE -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar"><span>23:41</span><div class="right"><i style="height:5px"></i><i style="height:7px"></i><i style="height:9px"></i><span class="net">5G</span><span class="battery"></span></div></div>
+          <div class="scroll">
+            <div class="profile-top">
+              <div class="profile-head">
+                <div class="avatar">旅</div>
+                <div class="pn"><b>旅行者</b><span>已走过 8 座城市</span></div>
+                <span class="prof-badge">VOYAGER</span>
+              </div>
+              <div class="stats">
+                <div class="stat"><b>6</b><span>行程</span></div>
+                <div class="stat"><b>8</b><span>城市</span></div>
+                <div class="stat"><b>23</b><span>收藏</span></div>
+              </div>
+              <div class="prof-sec">
+                <div class="sec-title">旅行偏好 <span class="line"></span></div>
+                <div class="pref-tags">
+                  <span class="ptag a">人文历史</span>
+                  <span class="ptag b">自然风光</span>
+                  <span class="ptag c">美食探店</span>
+                  <span class="ptag d">中等预算</span>
+                </div>
+              </div>
+              <div class="prof-sec">
+                <div class="sec-title">设置 <span class="line"></span></div>
+                <div class="setting-row"><div class="si"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2"/></svg></div><span class="st">我的收藏</span><span class="sv">23 个地点</span><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+                <div class="setting-row"><div class="si"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5h9M8.5 5v2c0 4-2 6-4.5 7"/><path d="M6.5 12c1.5 0 4 1 5.5 4"/><path d="M14 14h6M17 14c0 3-1.5 5-3 6"/></svg></div><span class="st">默认翻译语言</span><span class="sv">中文 → 英语</span><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+                <div class="setting-row"><div class="si"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><span class="st">行程提醒</span><span class="sv">已开启</span><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+              </div>
+            </div>
+            <div class="profile-foot"><div class="ver">NIGHT VOYAGE</div></div>
+          </div>
+          <div class="tabbar">
+            <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg>首页</div>
+            <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>行程</div>
+            <div class="tab active"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>我的</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label"><b>我的</b><span>Voyager</span></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.day-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tab.parentElement.querySelectorAll('.day-tab').forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.detail-tabs .dt').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tab.parentElement.querySelectorAll('.dt').forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

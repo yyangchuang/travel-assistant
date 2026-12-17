@@ -1,0 +1,180 @@
+<view class="page">
+  <view class="stbar" style="height: {{st}}px"></view>
+
+  <view class="navbar">
+    <view class="nb-back" bindtap="back"><view class="nb-arrow"></view></view>
+    <view class="nb-title">
+      <text class="nb-h">行程详情</text>
+      <text class="nb-s">{{navSub}}</text>
+    </view>
+  </view>
+
+  <!-- 封面 -->
+  <view class="cover">
+    <view class="cover-grid"></view>
+    <view class="cover-top">
+      <text class="cover-kick mono">{{coordText}}</text>
+      <text class="cover-badge mono">{{dayCount}} DAYS</text>
+    </view>
+    <view class="cover-title">{{title}}</view>
+    <view class="cover-meta">
+      <text class="cover-mi mono">{{dateRange}}</text>
+      <text class="cover-mi mono">{{peopleText}}</text>
+      <text class="cover-mi mono">{{budgetTotal}}</text>
+    </view>
+    <view class="cover-chips">
+      <view
+        class="chip-xs {{index === 0 ? 'lime' : ''}}"
+        wx:for="{{coverChips}}"
+        wx:key="*this"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 分段 Tabs -->
+  <view class="tabs detail-tabs">
+    <view
+      class="t {{tab === index ? 'on' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="*this"
+      data-i="{{index}}"
+      bindtap="switchTab"
+    >{{item}}</view>
+  </view>
+
+  <scroll-view class="scroll" scroll-y show-scrollbar="{{false}}" enhanced>
+
+    <!-- 行程 -->
+    <view class="pane" wx:if="{{tab === 0}}">
+      <scroll-view class="day-scroll" scroll-x show-scrollbar="{{false}}">
+        <view class="day-chips">
+          <view
+            class="day-chip {{day === index ? 'on' : ''}}"
+            wx:for="{{days}}"
+            wx:key="label"
+            data-i="{{index}}"
+            bindtap="switchDay"
+          >
+            <text class="dc-l">{{item.label}}</text>
+            <text class="dc-d">{{item.date}}</text>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="wx day-wx">
+        <view class="wx-ico"></view>
+        <text class="wx-b">{{days[day].cond}} {{days[day].temp}}</text>
+        <text class="wx-tip">{{days[day].tip}}</text>
+      </view>
+
+      <view class="tl day-tl">
+        <view class="tl-item" wx:for="{{days[day].items}}" wx:key="name">
+          <view class="tl-dot d-{{item.tone}}">{{item.no}}</view>
+          <view class="tl-body">
+            <view class="tl-top">
+              <text class="tl-name">{{item.name}}</text>
+              <text class="tl-time">{{item.time}}</text>
+            </view>
+            <view class="tl-desc">{{item.desc}}</view>
+            <view class="tl-tags">
+              <view class="mini-tag" wx:for="{{item.meta}}" wx:for-item="t" wx:key="*this">{{t}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="day-foot">
+        <view class="df-i">
+          <text class="df-n mono">{{days[day].items.length}}</text>
+          <text class="df-l">地点</text>
+        </view>
+        <view class="df-i">
+          <text class="df-n mono">{{days[day].dist}}</text>
+          <text class="df-l">步行距离</text>
+        </view>
+        <view class="df-i">
+          <text class="df-n mono">{{days[day].cost}}</text>
+          <text class="df-l">当天预算</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 预算 -->
+    <view class="pane" wx:if="{{tab === 1}}">
+      <view class="card b-hero">
+        <text class="cap">2 人 · 4 天 3 晚 估算</text>
+        <view class="b-total">{{budget.total}}</view>
+        <text class="mono b-range">RANGE {{budget.range}}</text>
+        <view class="bar b-bar">
+          <view
+            class="bar-i {{p.c}}"
+            wx:for="{{budget.parts}}"
+            wx:for-item="p"
+            wx:key="k"
+            style="width: {{p.v}}%"
+          ></view>
+        </view>
+        <view class="legend">
+          <view class="legend-i" wx:for="{{budget.parts}}" wx:for-item="p" wx:key="k">
+            <view class="legend-d {{p.c}}"></view>
+            <text>{{p.k}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="b-list">
+        <view class="b-row" wx:for="{{budget.parts}}" wx:key="k">
+          <view class="legend-d {{item.c}}"></view>
+          <text class="b-k">{{item.k}}</text>
+          <text class="b-p mono">{{item.v}}%</text>
+          <text class="b-v mono">{{item.amt}}</text>
+        </view>
+      </view>
+
+      <view class="note-line">
+        <text class="note-tag mono">NOTE</text>
+        <text class="note-body">机票浮动最大，建议提前 21 天锁定；住宿按 ¥400/晚 估算，改住春熙路可省约 ¥300。</text>
+      </view>
+    </view>
+
+    <!-- 天气 -->
+    <view class="pane" wx:if="{{tab === 2}}">
+      <view class="w-grid">
+        <view class="w-card" wx:for="{{weather}}" wx:key="d">
+          <view class="w-top">
+            <text class="w-d mono">{{item.d}}</text>
+            <text class="tag tag-{{item.tone}}">{{item.cond}}</text>
+          </view>
+          <text class="w-t">{{item.t}}</text>
+          <text class="w-tip">{{item.tip}}</text>
+        </view>
+      </view>
+      <view class="note-line">
+        <text class="note-tag mono">TIP</text>
+        <text class="note-body">10 月中旬成都日均 20℃ 上下，早晚温差约 6℃，带一件薄外套；D3 有雨，青城山建议改穿防滑鞋。</text>
+      </view>
+    </view>
+
+    <!-- 笔记 -->
+    <view class="pane" wx:if="{{tab === 3}}">
+      <view class="nt-row" wx:for="{{notes}}" wx:key="id" data-i="{{index}}" bindtap="toggleNote">
+        <view class="nt-box {{item.done ? 'on' : ''}}">
+          <view class="nt-tick" wx:if="{{item.done}}"></view>
+        </view>
+        <view class="nt-body">
+          <text class="nt-text {{item.done ? 'done' : ''}}">{{item.text}}</text>
+          <text class="nt-time mono">{{item.time}}</text>
+        </view>
+      </view>
+      <view class="btn btn-ghost btn-block nt-add" bindtap="addNote">+ 添加一条笔记</view>
+    </view>
+
+    <view class="scroll-space"></view>
+  </scroll-view>
+
+  <!-- 底部 CTA -->
+  <view class="cta">
+    <view class="btn btn-primary cta-main" bindtap="openMap">看地图</view>
+    <view class="btn btn-ghost cta-side" bindtap="continueChat">继续调整</view>
+  </view>
+</view>

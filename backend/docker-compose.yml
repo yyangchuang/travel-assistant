@@ -1,0 +1,45 @@
+# 仅用于云服务器部署（本地开发不装数据库，用 .env 里的 DATABASE_URL 连远端）
+# 用法：docker compose --env-file .env up -d --build
+services:
+  db:
+    image: ${PG_IMAGE:-docker.m.daocloud.io/pgvector/pgvector:pg16}
+    container_name: travel-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-travel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-travel}
+      POSTGRES_DB: ${POSTGRES_DB:-travel}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-travel} -d ${POSTGRES_DB:-travel}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # 只在内网暴露，不映射到公网端口
+    expose:
+      - "5432"
+
+  api:
+    build: .
+    container_name: travel-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENV: prod
+      DEBUG: "false"
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-travel}:${POSTGRES_PASSWORD_ENCODED:-travel}@db:5432/${POSTGRES_DB:-travel}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      WEATHER_API_KEY: ${WEATHER_API_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers"
+
+volumes:
+  pgdata:

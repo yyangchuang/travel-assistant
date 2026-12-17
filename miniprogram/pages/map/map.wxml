@@ -1,0 +1,80 @@
+<view class="page">
+  <view class="stbar" style="height: {{st}}px"></view>
+
+  <view class="navbar">
+    <view class="nb-back" bindtap="back"><view class="nb-arrow"></view></view>
+    <view class="nb-title">
+      <text class="nb-h">今日路线</text>
+      <text class="nb-s">{{navSub}}</text>
+    </view>
+    <view class="nb-ico-btn" bindtap="onLayer"><view class="g-layers"></view></view>
+  </view>
+
+  <view class="mapwrap">
+    <!-- 地图 -->
+    <view class="map">
+      <view class="map-grid"></view>
+      <view class="map-river"></view>
+      <view class="map-river river-2"></view>
+      <view class="map-park park-1"></view>
+      <view class="map-park park-2"></view>
+      <view class="map-road road-1"></view>
+      <view class="map-road road-2"></view>
+      <view class="map-road road-3"></view>
+      <view class="map-route"></view>
+
+      <view class="map-badge mono">{{badgeText}}</view>
+
+      <view
+        class="pin {{active === index ? 'on' : ''}}"
+        wx:for="{{pois}}"
+        wx:key="name"
+        style="left: {{item.x}}%; top: {{item.y}}%"
+        data-i="{{index}}"
+        bindtap="selectPoi"
+      >
+        <view class="pin-dot">{{index + 1}}</view>
+        <view class="pin-label">{{item.name}}</view>
+      </view>
+
+      <view class="map-fab" bindtap="locate">
+        <view class="fab-ico"></view>
+      </view>
+
+      <view class="map-scale mono">500 M</view>
+    </view>
+
+    <!-- 底部抽屉 -->
+    <view class="sheet">
+      <view class="sheet-handle"></view>
+      <view class="sheet-head">
+        <view>
+          <text class="sheet-title">{{sheetTitle}}</text>
+          <text class="mono sheet-sub">{{sheetSub}}</text>
+        </view>
+        <text class="tag tag-blue">已优化</text>
+      </view>
+
+      <scroll-view class="sheet-list" scroll-y show-scrollbar="{{false}}">
+        <view
+          class="poi {{active === index ? 'on' : ''}}"
+          wx:for="{{pois}}"
+          wx:key="name"
+          data-i="{{index}}"
+          bindtap="selectPoi"
+        >
+          <view class="poi-no {{active === index ? 'on' : ''}}">{{index + 1}}</view>
+          <view class="poi-body">
+            <view class="poi-name">{{item.name}}</view>
+            <view class="poi-meta mono">{{item.time}} · 停留 {{item.stay}}</view>
+          </view>
+          <view class="poi-far">
+            <text class="poi-far-t">{{item.far}}</text>
+            <text class="mono poi-far-s">{{item.mode}}</text>
+          </view>
+        </view>
+        <view class="sheet-space"></view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

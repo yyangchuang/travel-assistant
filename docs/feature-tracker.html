@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旅游助手 · 功能开发跟踪表</title>
+<style>
+  :root {
+    --bg: #f4f6f8; --paper: #fff; --ink: #182230; --ink-2: #43515f; --ink-3: #7b8794;
+    --line: #e2e7ec; --line-2: #cfd6dd; --navy: #123a5c; --navy-soft: #e7eef5;
+    --teal: #0f766e; --teal-soft: #e2f2ef; --amber: #b26a12; --amber-soft: #fbefdc;
+    --green: #1f7a45; --green-soft: #e5f3ea; --gray-soft: #eef1f4; --red: #b23a3a; --red-soft: #f7e6e6;
+    --radius: 12px; --shadow: 0 1px 2px rgba(20,35,55,.05), 0 10px 30px rgba(20,35,55,.07);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.65; font-size: 14px; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 90px; }
+
+  .hero { background: linear-gradient(135deg, #123a5c 0%, #1c5a7a 62%, #0f766e 100%); color: #fff; border-radius: 16px; padding: 28px 32px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -50px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .hero .kick { font-size: 11px; letter-spacing: .26em; text-transform: uppercase; opacity: .82; }
+  .hero h1 { font-size: 26px; margin: 8px 0 6px; }
+  .hero p { font-size: 13.5px; opacity: .9; max-width: 680px; }
+
+  .dash { display: flex; align-items: center; gap: 26px; margin-top: 20px; flex-wrap: wrap; position: relative; z-index: 2; }
+  .prog-main { flex: 1; min-width: 260px; }
+  .prog-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; font-size: 13px; }
+  .prog-top b { font-size: 22px; font-weight: 700; }
+  .prog-top span { opacity: .85; }
+  .bar { height: 10px; background: rgba(255,255,255,.2); border-radius: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #7fe3c4, #34d399); border-radius: 6px; transition: width .5s ease; }
+  .mini-stats { display: flex; gap: 22px; }
+  .ms { text-align: center; }
+  .ms b { display: block; font-size: 20px; }
+  .ms span { font-size: 11px; opacity: .82; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 20px 0 14px; }
+  .filter { padding: 7px 15px; border-radius: 20px; font-size: 13px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink-2); cursor: pointer; font-weight: 600; transition: all .18s; }
+  .filter:hover { border-color: var(--navy); color: var(--navy); }
+  .filter.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .toolbar .spacer { flex: 1; }
+  .reset { font-size: 12px; color: var(--ink-3); background: none; border: none; cursor: pointer; text-decoration: underline; }
+  .reset:hover { color: var(--red); }
+
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { background: #f1f4f7; color: var(--ink); font-weight: 600; text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 3; font-size: 12.5px; }
+  tbody td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:hover { background: #fafbfd; }
+  tr.group td { background: #eef2f6; font-weight: 700; color: var(--navy); font-size: 12.5px; letter-spacing: .04em; padding: 8px 12px; }
+  tr.done td.item-name { color: var(--ink-3); text-decoration: line-through; }
+  tr.hidden { display: none; }
+
+  .id { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12px; color: var(--ink-3); }
+  .nm { font-weight: 600; color: var(--ink); }
+  .desc { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .p-p0 { background: var(--red-soft); color: var(--red); }
+  .p-p1 { background: var(--amber-soft); color: var(--amber); }
+  .p-p2 { background: var(--gray-soft); color: var(--ink-3); }
+
+  .status { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid transparent; user-select: none; transition: all .16s; }
+  .status .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .st-todo { background: var(--gray-soft); color: var(--ink-2); }
+  .st-todo .dot { background: #aab3bc; }
+  .st-doing { background: var(--amber-soft); color: var(--amber); }
+  .st-doing .dot { background: var(--amber); }
+  .st-done { background: var(--green-soft); color: var(--green); }
+  .st-done .dot { background: var(--green); }
+  .status:hover { border-color: currentColor; }
+
+  .note { font-size: 12px; color: var(--ink-3); }
+  .hint { font-size: 12px; color: var(--ink-3); margin-top: 14px; text-align: center; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin-top: 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 16px 10px 70px; }
+    .hero { padding: 22px 18px; }
+    table { font-size: 12px; }
+    thead th:nth-child(2), tbody td:nth-child(2) { display: none; }
+    .note { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kick">Feature Tracker · MVP</div>
+    <h1>旅游助手小程序 · 功能开发跟踪表</h1>
+    <p>一期 8 个核心功能 + 6 项支撑能力 + 5 个界面模块；点击「状态」循环切换 未开始 → 进行中 → 已完成，进度自动统计并保存在本地浏览器。</p>
+    <div class="dash">
+      <div class="prog-main">
+        <div class="prog-top"><b><span id="doneCount">0</span> / <span id="totalCount">0</span></b><span id="pctText">0% 已完成</span></div>
+        <div class="bar"><i id="progBar"></i></div>
+      </div>
+      <div class="mini-stats">
+        <div class="ms"><b id="c-done" style="color:#7fe3c4">0</b><span>已完成</span></div>
+        <div class="ms"><b id="c-doing" style="color:#fcd34d">0</b><span>进行中</span></div>
+        <div class="ms"><b id="c-todo" style="color:#cbd5e1">0</b><span>未开始</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button class="filter active" data-filter="all">全部</button>
+    <button class="filter" data-filter="P0">仅 P0</button>
+    <button class="filter" data-filter="P1">仅 P1</button>
+    <button class="filter" data-filter="todo">仅未完成</button>
+    <div class="spacer"></div>
+    <button class="reset" id="resetBtn">重置全部状态</button>
+  </div>
+
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:7%">编号</th>
+          <th style="width:26%">功能 / 模块</th>
+          <th style="width:9%">优先级</th>
+          <th style="width:14%">状态</th>
+          <th>说明</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+
+        <tr class="group"><td colspan="5">一、核心功能（一期）</td></tr>
+
+        <tr data-id="F01" data-pri="P0">
+          <td class="id">F01</td>
+          <td><div class="nm item-name">对话式行程生成</div><div class="desc">说清目的地/天数/偏好，生成逐日行程</div></td>
+          <td><span class="pill p-p0">P0</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">时段→地点→活动→交通；地理聚类减少折返</td>
+        </tr>
+        <tr data-id="F02" data-pri="P0">
+          <td class="id">F02</td>
+          <td><div class="nm item-name">景点 / 美食推荐</div><div class="desc">按城市+标签筛选真实 POI</div></td>
+          <td><span class="pill p-p0">P0</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">基于 mock 数据集，禁止编造</td>
+        </tr>
+        <tr data-id="F03" data-pri="P0">
+          <td class="id">F03</td>
+          <td><div class="nm item-name">天气查询</div><div class="desc">和风天气实时 + 逐日预报</div></td>
+          <td><span class="pill p-p0">P0</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">行程每天附天气条，恶劣天气提示</td>
+        </tr>
+        <tr data-id="F04" data-pri="P0">
+          <td class="id">F04</td>
+          <td><div class="nm item-name">行程多轮调整</div><div class="desc">改某天/时段/地点，最小改动</div></td>
+          <td><span class="pill p-p0">P0</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">保持路线合理，可撤回上一版</td>
+        </tr>
+        <tr data-id="F05" data-pri="P1">
+          <td class="id">F05</td>
+          <td><div class="nm item-name">预算估算</div><div class="desc">五类拆分 + 区间 + 假设</div></td>
+          <td><span class="pill p-p1">P1</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">交通/住宿/餐饮/门票/其他，可改假设重算</td>
+        </tr>
+        <tr data-id="F06" data-pri="P1">
+          <td class="id">F06</td>
+          <td><div class="nm item-name">实时翻译</div><div class="desc">中↔外互译 + 发音提示</div></td>
+          <td><span class="pill p-p1">P1</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">出境游沟通</td>
+        </tr>
+        <tr data-id="F07" data-pri="P1">
+          <td class="id">F07</td>
+          <td><div class="nm item-name">旅行攻略问答</div><div class="desc">签证/交通/避坑等通用问答</div></td>
+          <td><span class="pill p-p1">P1</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">兜底意图，强时效内容标注以官方为准</td>
+        </tr>
+        <tr data-id="F08" data-pri="P1">
+          <td class="id">F08</td>
+          <td><div class="nm item-name">地图可视化</div><div class="desc">按天标记 POI + 路线连线</div></td>
+          <td><span class="pill p-p1">P1</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">小程序 map 组件，坐标来自数据集</td>
+        </tr>
+
+        <tr class="group"><td colspan="5">二、支撑能力（底座）</td></tr>
+
+        <tr data-id="S01" data-pri="P0">
+          <td class="id">S01</td>
+          <td><div class="nm item-name">意图路由</div><div class="desc">识别意图并分发到对应工具</div></td>
+          <td><span class="pill p-p0">P0</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">支持一输入多意图</td>
+        </tr>
+        <tr data-id="S02" data-pri="P0">
+          <td class="id">S02</td>
+          <td><div class="nm item-name">多轮会话</div><div class="desc">会话持久化、最近会话切换</div></td>
+          <td><span class="pill p-p0">P0</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">checkpointer + thread_id</td>
+        </tr>
+        <tr data-id="S03" data-pri="P0">
+          <td class="id">S03</td>
+          <td><div class="nm item-name">流式输出</div><div class="desc">AI 回复逐字流式呈现</div></td>
+          <td><span class="pill p-p0">P0</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">SSE / astream，首字快</td>
+        </tr>
+        <tr data-id="S04" data-pri="P0">
+          <td class="id">S04</td>
+          <td><div class="nm item-name">防幻觉</div><div class="desc">地点/天气只来自数据集与 API</div></td>
+          <td><span class="pill p-p0">P0</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">模型只负责组织与解释</td>
+        </tr>
+        <tr data-id="S05" data-pri="P1">
+          <td class="id">S05</td>
+          <td><div class="nm item-name">错误降级</div><div class="desc">单模块失败不影响主体</div></td>
+          <td><span class="pill p-p1">P1</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">均有重试或继续出口</td>
+        </tr>
+        <tr data-id="S06" data-pri="P1">
+          <td class="id">S06</td>
+          <td><div class="nm item-name">偏好澄清</div><div class="desc">缺关键要素先追问</div></td>
+          <td><span class="pill p-p1">P1</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">一次问 1–2 点，轻量偏好确认</td>
+        </tr>
+
+        <tr class="group"><td colspan="5">三、界面模块（前端）</td></tr>
+
+        <tr data-id="U01" data-pri="P0">
+          <td class="id">U01</td>
+          <td><div class="nm item-name">首页</div><div class="desc">快捷意图入口 + 最近旅程</div></td>
+          <td><span class="pill p-p0">P0</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">对标 ui-design 稿</td>
+        </tr>
+        <tr data-id="U02" data-pri="P0">
+          <td class="id">U02</td>
+          <td><div class="nm item-name">聊天页</div><div class="desc">对话 + 行程/天气/预算卡片</div></td>
+          <td><span class="pill p-p0">P0</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">流式打字效果</td>
+        </tr>
+        <tr data-id="U03" data-pri="P1">
+          <td class="id">U03</td>
+          <td><div class="nm item-name">行程详情</div><div class="desc">按天时间轴 + 预算构成</div></td>
+          <td><span class="pill p-p1">P1</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">可折叠每日</td>
+        </tr>
+        <tr data-id="U04" data-pri="P1">
+          <td class="id">U04</td>
+          <td><div class="nm item-name">地图页</div><div class="desc">POI 标记 + 路线连线</div></td>
+          <td><span class="pill p-p1">P1</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">按天切换视图</td>
+        </tr>
+        <tr data-id="U05" data-pri="P1">
+          <td class="id">U05</td>
+          <td><div class="nm item-name">我的</div><div class="desc">偏好画像 + 收藏与设置</div></td>
+          <td><span class="pill p-p1">P1</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">偏好标签持久化</td>
+        </tr>
+
+        <tr class="group"><td colspan="5">四、二期预留（不在本期）</td></tr>
+
+        <tr data-id="B01" data-pri="P2">
+          <td class="id">B01</td>
+          <td><div class="nm item-name">预订跳转 / 比价</div></td>
+          <td><span class="pill p-p2">P2</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">导流到 OTA</td>
+        </tr>
+        <tr data-id="B02" data-pri="P2">
+          <td class="id">B02</td>
+          <td><div class="nm item-name">行程分享 / 导出</div></td>
+          <td><span class="pill p-p2">P2</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">图片/文本，PDF/日历二期</td>
+        </tr>
+        <tr data-id="B03" data-pri="P2">
+          <td class="id">B03</td>
+          <td><div class="nm item-name">住宿推荐</div></td>
+          <td><span class="pill p-p2">P2</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">一期可先给「住宿区域建议」</td>
+        </tr>
+        <tr data-id="B04" data-pri="P2">
+          <td class="id">B04</td>
+          <td><div class="nm item-name">人工专家 / 定制师</div></td>
+          <td><span class="pill p-p2">P2</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">复杂需求兜底</td>
+        </tr>
+        <tr data-id="B05" data-pri="P2">
+          <td class="id">B05</td>
+          <td><div class="nm item-name">行中服务</div></td>
+          <td><span class="pill p-p2">P2</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">值机/退改/本地生活</td>
+        </tr>
+        <tr data-id="B06" data-pri="P2">
+          <td class="id">B06</td>
+          <td><div class="nm item-name">UGC 社区</div></td>
+          <td><span class="pill p-p2">P2</span></td>
+          <td><button class="status st-todo"><span class="dot"></span><span class="label">未开始</span></button></td>
+          <td class="note">重资产，二期评估</td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#aab3bc"></i>未开始</span>
+    <span><i style="background:#b26a12"></i>进行中</span>
+    <span><i style="background:#1f7a45"></i>已完成</span>
+    <span style="color:var(--ink-3)">· 进度仅统计「一/二/三」共 19 项，不含二期预留</span>
+  </div>
+  <p class="hint">点击状态即可切换；刷新页面状态不丢失（保存在本地浏览器）。</p>
+</div>
+
+<script>
+  (function () {
+    var KEY = 'travel-assistant-feature-tracker-v1';
+    var CYCLE = ['todo', 'doing', 'done'];
+    var LABEL = { todo: '未开始', doing: '进行中', done: '已完成' };
+    var CLS = { todo: 'st-todo', doing: 'st-doing', done: 'st-done' };
+
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#tbody tr[data-id]'));
+    var state = {};
+    try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { state = {}; }
+
+    function applyRow(row) {
+      var id = row.getAttribute('data-id');
+      var st = state[id] || 'todo';
+      var btn = row.querySelector('.status');
+      var label = btn.querySelector('.label');
+      btn.className = 'status ' + CLS[st];
+      label.textContent = LABEL[st];
+      row.classList.toggle('done', st === 'done');
+    }
+
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function updateDash() {
+      // 只统计非 P2
+      var counted = rows.filter(function (r) { return r.getAttribute('data-pri') !== 'P2'; });
+      var total = counted.length;
+      var done = 0, doing = 0, todo = 0;
+      counted.forEach(function (r) {
+        var st = state[r.getAttribute('data-id')] || 'todo';
+        if (st === 'done') done++; else if (st === 'doing') doing++; else todo++;
+      });
+      var pct = total ? Math.round(done / total * 100) : 0;
+      document.getElementById('doneCount').textContent = done;
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('pctText').textContent = pct + '% 已完成';
+      document.getElementById('progBar').style.width = pct + '%';
+      document.getElementById('c-done').textContent = done;
+      document.getElementById('c-doing').textContent = doing;
+      document.getElementById('c-todo').textContent = todo;
+    }
+
+    rows.forEach(function (row) {
+      applyRow(row);
+      row.querySelector('.status').addEventListener('click', function () {
+        var id = row.getAttribute('data-id');
+        var cur = state[id] || 'todo';
+        var next = CYCLE[(CYCLE.indexOf(cur) + 1) % CYCLE.length];
+        state[id] = next;
+        save(); applyRow(row); updateDash(); applyFilter();
+      });
+    });
+
+    // 筛选
+    var currentFilter = 'all';
+    function applyFilter() {
+      var groups = Array.prototype.slice.call(document.querySelectorAll('#tbody tr.group'));
+      // 收集每个 group 后的行
+      rows.forEach(function (row) {
+        var pri = row.getAttribute('data-pri');
+        var st = state[row.getAttribute('data-id')] || 'todo';
+        var show = true;
+        if (currentFilter === 'P0') show = (pri === 'P0');
+        else if (currentFilter === 'P1') show = (pri === 'P1');
+        else if (currentFilter === 'todo') show = (st !== 'done');
+        row.classList.toggle('hidden', !show);
+      });
+      // group 头：如果其下所有行都隐藏则隐藏
+      groups.forEach(function (g) {
+        var any = false;
+        var n = g.nextElementSibling;
+        while (n && !n.classList.contains('group')) {
+          if (n.hasAttribute('data-id') && !n.classList.contains('hidden')) { any = true; break; }
+          n = n.nextElementSibling;
+        }
+        g.classList.toggle('hidden', !any);
+      });
+    }
+
+    document.querySelectorAll('.filter').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.filter').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        currentFilter = btn.getAttribute('data-filter');
+        applyFilter();
+      });
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function () {
+      if (!confirm('确定要重置所有功能状态为「未开始」吗？')) return;
+      state = {};
+      rows.forEach(function (row) { applyRow(row); });
+      save(); updateDash(); applyFilter();
+    });
+
+    updateDash();
+  })();
+</script>
+</body>
+</html>

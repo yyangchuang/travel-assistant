@@ -1,0 +1,307 @@
+.topline {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding-top: 24rpx;
+  padding-right: 190rpx;
+}
+
+.dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  flex: none;
+  background: var(--aurora);
+  box-shadow: 0 0 18rpx rgba(46, 230, 197, .85);
+}
+
+.greet {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: var(--text-2);
+  letter-spacing: .02em;
+}
+
+.greet-extra {
+  font-family: var(--font-mono);
+  font-size: 20rpx;
+  color: var(--text-3);
+  letter-spacing: .06em;
+  margin-left: 4rpx;
+}
+
+.hero {
+  margin-top: 28rpx;
+}
+
+.hero-h {
+  font-size: 60rpx;
+}
+
+.hero-sub {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  line-height: 1.65;
+  color: var(--ink-2);
+  max-width: 560rpx;
+}
+
+/* 搜索 */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  height: 100rpx;
+  margin-top: 40rpx;
+  padding: 0 12rpx 0 28rpx;
+  background: var(--paper-3);
+  border: 2rpx solid var(--line-2);
+  border-radius: var(--r-pill);
+  box-shadow: var(--sh-sm);
+}
+
+.search-ico {
+  width: 26rpx;
+  height: 26rpx;
+  border: 3rpx solid var(--ink-3);
+  border-radius: 50%;
+  position: relative;
+  flex: none;
+}
+
+.search-ico::after {
+  content: "";
+  position: absolute;
+  left: 17rpx;
+  top: 19rpx;
+  width: 11rpx;
+  height: 4rpx;
+  border-radius: 2rpx;
+  background: var(--ink-3);
+  transform: rotate(45deg);
+}
+
+.search-ph {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--text-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.search-key {
+  height: 76rpx;
+  padding: 0 28rpx;
+  border-radius: var(--r-pill);
+  background: var(--grad);
+  color: #04120F;
+  font-size: 24rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  flex: none;
+  box-shadow: 0 12rpx 30rpx -14rpx rgba(46, 230, 197, .6);
+}
+
+/* 意图入口 */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+}
+
+.entry {
+  position: relative;
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  background: var(--paper-3);
+  border: 2rpx solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.entry-hover {
+  transform: scale(.98);
+  background: var(--paper-2);
+}
+
+.glyph {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20rpx;
+  border: 2rpx solid transparent;
+}
+
+.g-blue {
+  background: var(--blue-soft);
+  border-color: rgba(91, 139, 255, .3);
+}
+
+.g-green {
+  background: var(--green-soft);
+  border-color: rgba(46, 230, 197, .3);
+}
+
+.g-amber {
+  background: var(--amber-soft);
+  border-color: rgba(255, 180, 84, .28);
+}
+
+.g-red {
+  background: var(--red-soft);
+  border-color: rgba(255, 122, 144, .28);
+}
+
+.glyph-i {
+  width: 36rpx;
+  height: 36rpx;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 36rpx 36rpx;
+}
+
+/* 行程规划：虚线路线 + 起点 + 目的地 Pin */
+.g-blue .glyph-i {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNUI4QkZGIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNC42IDE5LjRjMyAwIDIuNi00LjQgNS40LTQuNCAyLjYgMCAyLjQtMiA1LjQtMi4xIiBzdHJva2UtZGFzaGFycmF5PSIyLjIgMi42Ii8+PGNpcmNsZSBjeD0iNC42IiBjeT0iMTkuNCIgcj0iMS43IiBmaWxsPSIjNUI4QkZGIiBzdHJva2U9Im5vbmUiLz48cGF0aCBkPSJNMTguNCA0LjhhMy4zIDMuMyAwIDAgMSAzLjMgMy4zYzAgMi4zLTMuMyA1LTMuMyA1cy0zLjMtMi43LTMuMy01YTMuMyAzLjMgMCAwIDEgMy4zLTMuM3oiLz48Y2lyY2xlIGN4PSIxOC40IiBjeT0iOC4xIiByPSIxLjEiIGZpbGw9IiM1QjhCRkYiIHN0cm9rZT0ibm9uZSIvPjwvc3ZnPgo=");
+}
+
+/* 景点推荐：双峰山脊 + 太阳 */
+.g-green .glyph-i {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkVFNkM1IiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxNy40IiBjeT0iNi4yIiByPSIyLjEiLz48cGF0aCBkPSJNMi44IDE5LjZoMTguNCIvPjxwYXRoIGQ9Ik00LjYgMTkuNmw1LjItOC40IDMuMSA1IDIuMS0zIDUuMSA2LjQiLz48L3N2Zz4K");
+}
+
+/* 天气查询：太阳 + 云 */
+.g-amber .glyph-i {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZCNDU0IiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSI5IiBjeT0iOC44IiByPSIzLjMiLz48cGF0aCBkPSJNOSAyLjl2MS42TTkgMTMuMXYxLjZNMy4xIDguOGgxLjZNMTMuMyA4LjhoMS42Ii8+PHBhdGggZD0iTTExLjQgMjAuMmg2LjJhMi40IDIuNCAwIDAgMCAuMy00LjggMy40IDMuNCAwIDAgMC02LjQtLjYgMi44IDIuOCAwIDAgMC0uMSA1LjR6Ii8+PC9zdmc+Cg==");
+}
+
+/* 实时翻译：双对话气泡 */
+.g-red .glyph-i {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkY3QTkwIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIyLjgiIHk9IjUiIHdpZHRoPSI5LjgiIGhlaWdodD0iNy40IiByeD0iMi40Ii8+PHBhdGggZD0iTTYuMiAxMi40djIuOGwzLTIuOCIvPjxyZWN0IHg9IjExLjQiIHk9IjExLjQiIHdpZHRoPSI5LjgiIGhlaWdodD0iNy40IiByeD0iMi40IiBvcGFjaXR5PSIuNTUiLz48cGF0aCBkPSJNMTcuOCAxOC44djIuNmwtMy0yLjYiIG9wYWNpdHk9Ii41NSIvPjwvc3ZnPgo=");
+}
+
+.entry-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  margin-top: 0;
+}
+
+.entry-desc {
+  font-size: 22rpx;
+  color: var(--ink-3);
+  margin-top: 4rpx;
+}
+
+/* 旅程列表 */
+.trip {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  background: var(--paper-3);
+  border: 2rpx solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.trip-hover {
+  transform: scale(.985);
+  background: var(--paper-2);
+}
+
+.thumb {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: var(--r-md);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.t-blue { background: linear-gradient(145deg, #5B8BFF, #9A7BFF); }
+.t-green { background: linear-gradient(145deg, #2EE6C5, #5B8BFF); }
+.t-ink { background: var(--surface-2); border: 2rpx solid var(--line-2); }
+
+.trip-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.trip-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+.trip-meta {
+  font-size: 22rpx;
+  color: var(--ink-3);
+  margin-top: 8rpx;
+}
+
+.trip-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12rpx;
+  flex: none;
+}
+
+.chev {
+  width: 14rpx;
+  height: 14rpx;
+  border-top: 3rpx solid var(--text-3);
+  border-right: 3rpx solid var(--text-3);
+  transform: rotate(45deg);
+  flex: none;
+}
+
+.sec-link {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.sec-link-t {
+  font-size: 24rpx;
+  color: var(--text-3);
+}
+
+.sec-link .chev {
+  width: 12rpx;
+  height: 12rpx;
+  border-width: 2rpx;
+}
+
+.foot-hint {
+  margin-top: 48rpx;
+  text-align: center;
+  color: var(--text-3);
+  opacity: .8;
+  letter-spacing: .22em;
+}
+
+.tail-space {
+  height: 24rpx;
+}
+
+.tab-gap {
+  flex: none;
+  height: calc(100rpx + env(safe-area-inset-bottom));
+}
