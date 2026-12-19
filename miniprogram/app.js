@@ -3,8 +3,8 @@ const api = require('./utils/api')
 App({
   globalData: {
     st: 44,
-    // 本地开发：真机预览请改成电脑的局域网 IP（如 http://192.168.1.26:8000/api）
-    baseUrl: 'http://192.168.1.26:8000/api',
+    // 线上：同域名按路径前缀分流；本地调试改回 http://192.168.1.26:8000/api
+    baseUrl: 'https://www.ycang-life.com/travel/api',
     openid: '',
     userId: '',
     prefs: {},
