@@ -82,9 +82,15 @@ async def _fetch_qweather(city: str, days: int) -> list[dict] | None:
         return None
     lat, lng = city_center(city)
     params = {"location": f"{lng:.2f},{lat:.2f}", "key": settings.weather_api_key}
+    # 新版和风天气要求使用专属 API Host
+    base_url = (
+        f"https://{settings.weather_api_host}/v7"
+        if settings.weather_api_host
+        else settings.weather_base_url
+    )
     try:
         async with httpx.AsyncClient(timeout=settings.weather_timeout) as client:
-            resp = await client.get(f"{settings.weather_base_url}/weather/7d", params=params)
+            resp = await client.get(f"{base_url}/weather/7d", params=params)
             resp.raise_for_status()
             payload = resp.json()
     except Exception as exc:

@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     llm_max_retries: int = 2
 
     weather_api_key: str | None = None
+    # 和风天气 2024 后新账号必须用专属 API Host（形如 abcxyz.re.qweatherapi.com），留空则回退旧域名
+    weather_api_host: str | None = None
     weather_base_url: str = "https://devapi.qweather.com/v7"
     weather_timeout: float = 8.0
 
