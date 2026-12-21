@@ -1,4 +1,4 @@
-const DEFAULT_BASE = 'http://192.168.1.26:8000/api'
+const DEFAULT_BASE = 'https://www.ycang-life.com/travel/api'
 
 function baseUrl() {
   try {
