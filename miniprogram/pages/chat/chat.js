@@ -78,6 +78,7 @@ Page({
   },
 
   onSend() {
+    if (!this.ensureLogin()) return
     const text = (this.data.draft || '').trim()
     if (!text) {
       wx.showToast({ title: '先说说你想怎么改', icon: 'none' })
@@ -86,8 +87,22 @@ Page({
     this.sendText(text)
   },
 
+  ensureLogin() {
+    if (app.globalData.token) return true
+    wx.showModal({
+      title: '需要登录',
+      content: '对话生成行程、保存记录需要先登录，登录后行程会同步到「我的」。',
+      confirmText: '去登录',
+      success: (res) => {
+        if (res.confirm) wx.switchTab({ url: '/pages/profile/profile' })
+      }
+    })
+    return false
+  },
+
   sendText(text) {
     if (this.data.sending) return
+    if (!this.ensureLogin()) return
 
     const typingId = mid()
     const messages = this.data.messages
@@ -103,7 +118,6 @@ Page({
     api.chat({
       message: text,
       conversation_id: this.conversationId || null,
-      user_id: app.globalData.userId || null,
       prefs: tags.length ? { themes: tags } : null
     }).then((res) => {
       this.conversationId = res.conversation_id
@@ -128,7 +142,9 @@ Page({
       list.push({
         id: mid(),
         type: 'ai',
-        text: '请求没成功：' + (err.message || '网络异常') + '。确认后端已启动、开发者工具勾选了「不校验合法域名」。'
+        text: err.unauthorized
+          ? '登录状态已过期，请到「我的」页面重新登录后再试。'
+          : '请求没成功：' + (err.message || '网络异常') + '。请稍后重试。'
       })
       this.setData({ messages: list, sending: false }, () => this.scrollEnd())
     })

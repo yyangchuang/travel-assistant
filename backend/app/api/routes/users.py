@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_session
+from app.api.deps import current_user, get_session
+from app.core.config import get_settings
+from app.core.security import create_token
 from app.models import User
-from app.schemas.user import LoginRequest, PrefsUpdate, UserOut
+from app.schemas.user import LoginRequest, LoginResponse, PrefsUpdate, UserOut
 from app.services.wechat import WeChatError, code2session
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -27,8 +29,10 @@ async def _by_openid(session: AsyncSession, openid: str) -> User | None:
     return result.scalar_one_or_none()
 
 
-@router.post("/login", response_model=UserOut)
-async def login(payload: LoginRequest, session: AsyncSession = Depends(get_session)) -> UserOut:
+@router.post("/login", response_model=LoginResponse)
+async def login(
+    payload: LoginRequest, session: AsyncSession = Depends(get_session)
+) -> LoginResponse:
     openid = payload.openid
     if not openid and payload.code:
         try:
@@ -54,34 +58,26 @@ async def login(payload: LoginRequest, session: AsyncSession = Depends(get_sessi
         if payload.avatar_url:
             user.avatar_url = payload.avatar_url
     await session.flush()
-    return _out(user)
+
+    settings = get_settings()
+    return LoginResponse(
+        access_token=create_token(str(user.id)),
+        expires_in=settings.jwt_ttl_hours * 3600,
+        user=_out(user),
+    )
 
 
 @router.get("/me", response_model=UserOut)
-async def me(
-    x_openid: str | None = Header(default=None, alias="X-Openid"),
-    session: AsyncSession = Depends(get_session),
-) -> UserOut:
-    if not x_openid:
-        raise HTTPException(status_code=401, detail="缺少 X-Openid")
-    user = await _by_openid(session, x_openid)
-    if user is None:
-        raise HTTPException(status_code=404, detail="用户不存在，请先登录")
+async def me(user: User = Depends(current_user)) -> UserOut:
     return _out(user)
 
 
 @router.patch("/me", response_model=UserOut)
 async def update_me(
     payload: PrefsUpdate,
-    x_openid: str | None = Header(default=None, alias="X-Openid"),
+    user: User = Depends(current_user),
     session: AsyncSession = Depends(get_session),
 ) -> UserOut:
-    if not x_openid:
-        raise HTTPException(status_code=401, detail="缺少 X-Openid")
-    user = await _by_openid(session, x_openid)
-    if user is None:
-        raise HTTPException(status_code=404, detail="用户不存在，请先登录")
-
     if payload.nickname is not None:
         user.nickname = payload.nickname
     if payload.avatar_url is not None:

@@ -99,9 +99,17 @@ Page({
   },
 
   loadStats() {
-    const params = { limit: 50 }
-    if (app.globalData.userId) params.user_id = app.globalData.userId
-    api.trips(params).then((res) => {
+    if (!app.globalData.token) {
+      this.setData({
+        stats: [
+          { n: '00', l: '旅程' },
+          { n: '00', l: '城市' },
+          { n: '00', l: '天数' }
+        ]
+      })
+      return
+    }
+    api.trips({ limit: 50 }).then((res) => {
       const items = res.items || []
       const cities = {}
       let days = 0
@@ -131,7 +139,7 @@ Page({
       wx.showToast({ title: '登录后可保存偏好', icon: 'none' })
       return
     }
-    api.updatePrefs(app.globalData.openid, { prefs: { tags } }).then(() => {
+    api.updatePrefs({ prefs: { tags } }).then(() => {
       app.globalData.prefs = Object.assign({}, app.globalData.prefs, { tags })
     }).catch((err) => {
       wx.showToast({ title: '偏好保存失败：' + (err.message || ''), icon: 'none' })
@@ -173,7 +181,7 @@ Page({
         if (!res.confirm) return
         const nickname = (res.content || '').trim()
         if (!nickname) return
-        api.updatePrefs(app.globalData.openid, { nickname }).then(() => {
+        api.updatePrefs({ nickname }).then(() => {
           this.setData({ nickname, avatarText: nickname.slice(0, 1) })
           wx.showToast({ title: '已保存', icon: 'success' })
         }).catch((err) => {

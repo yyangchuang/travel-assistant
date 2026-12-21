@@ -23,6 +23,9 @@ services:
       WEATHER_API_HOST: ${WEATHER_API_HOST:-}
       WX_APPID: ${WX_APPID:-}
       WX_SECRET: ${WX_SECRET:-}
+      # 登录凭证签名密钥：务必在 .env 里设置随机值（openssl rand -hex 32）
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_TTL_HOURS: ${JWT_TTL_HOURS:-168}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
     # 表已手动建好，不再跑 alembic（会撞 DuplicateTable）
     # 需要 alembic 接管时执行一次：docker exec travel-api alembic stamp head

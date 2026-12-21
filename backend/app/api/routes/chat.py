@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.harness import AgentResult, TravelAgent
-from app.api.deps import agent_dep, get_session, parse_uuid
+from app.api.deps import agent_dep, current_user_id, get_session, parse_uuid
 from app.core.db import get_session_factory, session_scope
 from app.core.logging import get_logger
 from app.models import Conversation, Message
@@ -51,6 +51,8 @@ async def persist_turn(
                 conversation = Conversation(id=conversation_id, user_id=user_id, title=message[:40])
                 session.add(conversation)
                 await session.flush()
+            elif conversation.user_id is None and user_id is not None:
+                conversation.user_id = user_id
             session.add(Message(conversation_id=conversation_id, role="user", content=message))
             assistant = Message(
                 conversation_id=conversation_id,
@@ -79,9 +81,12 @@ async def persist_turn(
 
 
 @router.post("", response_model=ChatResponse)
-async def chat(payload: ChatRequest, agent: TravelAgent = Depends(agent_dep)) -> ChatResponse:
+async def chat(
+    payload: ChatRequest,
+    user_id: uuid.UUID = Depends(current_user_id),
+    agent: TravelAgent = Depends(agent_dep),
+) -> ChatResponse:
     conversation_id = _conversation_id(payload)
-    user_id = parse_uuid(payload.user_id, "user_id")
     card = payload.card.model_dump() if payload.card else None
 
     result = await agent.run(
@@ -105,9 +110,12 @@ async def chat(payload: ChatRequest, agent: TravelAgent = Depends(agent_dep)) ->
 
 
 @router.post("/stream")
-async def chat_stream(payload: ChatRequest, agent: TravelAgent = Depends(agent_dep)) -> StreamingResponse:
+async def chat_stream(
+    payload: ChatRequest,
+    user_id: uuid.UUID = Depends(current_user_id),
+    agent: TravelAgent = Depends(agent_dep),
+) -> StreamingResponse:
     conversation_id = _conversation_id(payload)
-    user_id = parse_uuid(payload.user_id, "user_id")
     card = payload.card.model_dump() if payload.card else None
 
     queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
@@ -176,6 +184,7 @@ async def chat_stream(payload: ChatRequest, agent: TravelAgent = Depends(agent_d
 @router.get("/history", response_model=ChatHistoryOut)
 async def history(
     conversation_id: str = Query(..., description="会话 id"),
+    user_id: uuid.UUID = Depends(current_user_id),
     session: AsyncSession = Depends(get_session),
 ) -> ChatHistoryOut:
     conv_id = parse_uuid(conversation_id, "conversation_id")
@@ -185,6 +194,8 @@ async def history(
     conversation = await session.get(Conversation, conv_id)
     if conversation is None:
         raise HTTPException(status_code=404, detail="会话不存在")
+    if conversation.user_id is not None and conversation.user_id != user_id:
+        raise HTTPException(status_code=403, detail="无权访问该会话")
 
     rows = (
         await session.execute(

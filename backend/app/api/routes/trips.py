@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import uuid
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -7,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.tools import ToolContext, run_tool
-from app.api.deps import get_session, parse_uuid
+from app.api.deps import current_user_id, get_session, parse_uuid
 from app.models import Trip
 from app.schemas.trip import TripCard, TripCreate, TripListOut, TripOut, TripPatch
 from app.services.geo import normalize_city
@@ -31,8 +32,21 @@ def _trip_out(trip: Trip) -> TripOut:
     )
 
 
+async def _owned_trip(session: AsyncSession, trip_id: str, user_id: uuid.UUID) -> Trip:
+    uid = parse_uuid(trip_id, "trip_id")
+    trip = await session.get(Trip, uid) if uid else None
+    # 统一返回 404，避免暴露他人行程是否存在
+    if trip is None or trip.user_id != user_id:
+        raise HTTPException(status_code=404, detail="行程不存在")
+    return trip
+
+
 @router.post("", response_model=TripOut, status_code=201)
-async def create_trip(payload: TripCreate, session: AsyncSession = Depends(get_session)) -> TripOut:
+async def create_trip(
+    payload: TripCreate,
+    user_id: uuid.UUID = Depends(current_user_id),
+    session: AsyncSession = Depends(get_session),
+) -> TripOut:
     city = normalize_city(payload.destination)
     if not city:
         raise HTTPException(status_code=422, detail="目的地不能为空")
@@ -66,6 +80,7 @@ async def create_trip(payload: TripCreate, session: AsyncSession = Depends(get_s
         session,
         card=card,
         conversation_id=parse_uuid(payload.conversation_id, "conversation_id"),
+        user_id=user_id,
         people=payload.people,
         budget_tier=payload.budget_tier,
         prefs=payload.prefs,
@@ -79,15 +94,12 @@ async def create_trip(payload: TripCreate, session: AsyncSession = Depends(get_s
 
 @router.get("", response_model=TripListOut)
 async def list_trips(
-    user_id: str | None = Query(default=None),
+    user_id: uuid.UUID = Depends(current_user_id),
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     session: AsyncSession = Depends(get_session),
 ) -> TripListOut:
-    filters = []
-    uid = parse_uuid(user_id, "user_id")
-    if uid is not None:
-        filters.append(Trip.user_id == uid)
+    filters = [Trip.user_id == user_id]
 
     total = (await session.execute(select(func.count()).select_from(Trip).where(*filters))).scalar_one()
     rows = (
@@ -99,22 +111,23 @@ async def list_trips(
 
 
 @router.get("/{trip_id}", response_model=TripOut)
-async def get_trip(trip_id: str, session: AsyncSession = Depends(get_session)) -> TripOut:
-    uid = parse_uuid(trip_id, "trip_id")
-    trip = await session.get(Trip, uid) if uid else None
-    if trip is None:
-        raise HTTPException(status_code=404, detail="行程不存在")
+async def get_trip(
+    trip_id: str,
+    user_id: uuid.UUID = Depends(current_user_id),
+    session: AsyncSession = Depends(get_session),
+) -> TripOut:
+    trip = await _owned_trip(session, trip_id, user_id)
     return _trip_out(trip)
 
 
 @router.patch("/{trip_id}", response_model=TripOut)
 async def patch_trip(
-    trip_id: str, payload: TripPatch, session: AsyncSession = Depends(get_session)
+    trip_id: str,
+    payload: TripPatch,
+    user_id: uuid.UUID = Depends(current_user_id),
+    session: AsyncSession = Depends(get_session),
 ) -> TripOut:
-    uid = parse_uuid(trip_id, "trip_id")
-    trip = await session.get(Trip, uid) if uid else None
-    if trip is None:
-        raise HTTPException(status_code=404, detail="行程不存在")
+    trip = await _owned_trip(session, trip_id, user_id)
 
     if payload.title is not None:
         trip.title = payload.title
@@ -133,9 +146,10 @@ async def patch_trip(
 
 
 @router.delete("/{trip_id}", status_code=204)
-async def delete_trip(trip_id: str, session: AsyncSession = Depends(get_session)) -> None:
-    uid = parse_uuid(trip_id, "trip_id")
-    trip = await session.get(Trip, uid) if uid else None
-    if trip is None:
-        raise HTTPException(status_code=404, detail="行程不存在")
+async def delete_trip(
+    trip_id: str,
+    user_id: uuid.UUID = Depends(current_user_id),
+    session: AsyncSession = Depends(get_session),
+) -> None:
+    trip = await _owned_trip(session, trip_id, user_id)
     await session.delete(trip)

@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     )
     wechat_timeout: float = 8.0
 
+    # 登录凭证签名密钥：生产必须通过 JWT_SECRET 覆盖默认值
+    jwt_secret: str = "dev-insecure-secret-change-me"
+    jwt_ttl_hours: int = 168
+
     agent_max_revisions: int = 1
     agent_default_people: int = 2
 

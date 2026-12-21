@@ -65,9 +65,11 @@ Page({
   },
 
   loadTrips() {
-    const params = { limit: 5 }
-    if (app.globalData.userId) params.user_id = app.globalData.userId
-    api.trips(params).then((res) => {
+    if (!app.globalData.token) {
+      this.setData({ trips: [], greetExtra: '' })
+      return
+    }
+    api.trips({ limit: 5 }).then((res) => {
       const list = (res.items || []).map(toItem)
       this.setData({ trips: list })
       if (list.length) {

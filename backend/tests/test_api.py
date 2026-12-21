@@ -2,7 +2,11 @@ import orjson
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.security import create_token
 from app.main import app
+
+TEST_USER_ID = "00000000-0000-0000-0000-000000000001"
+AUTH = {"Authorization": f"Bearer {create_token(TEST_USER_ID)}"}
 
 
 @pytest.fixture(scope="module")
@@ -39,6 +43,7 @@ def test_chat_itinerary(client: TestClient):
     response = client.post(
         "/api/chat",
         json={"message": "帮我规划 10 月去成都 4 天，人文为主，两个人"},
+        headers=AUTH,
     )
     assert response.status_code == 200
     payload = response.json()
@@ -51,7 +56,9 @@ def test_chat_itinerary(client: TestClient):
 
 
 def test_chat_stream_events(client: TestClient):
-    response = client.post("/api/chat/stream", json={"message": "帮我规划 3 天成都，自然为主"})
+    response = client.post(
+        "/api/chat/stream", json={"message": "帮我规划 3 天成都，自然为主"}, headers=AUTH
+    )
     assert response.status_code == 200
     events = _events(response.text)
     names = [name for name, _ in events]
@@ -64,7 +71,13 @@ def test_chat_stream_events(client: TestClient):
 
 
 def test_chat_history_requires_database(client: TestClient):
-    assert client.get("/api/chat/history", params={"conversation_id": "x"}).status_code == 503
+    response = client.get("/api/chat/history", params={"conversation_id": "x"}, headers=AUTH)
+    assert response.status_code == 503
+
+
+def test_chat_requires_login(client: TestClient):
+    assert client.post("/api/chat", json={"message": "成都 2 天"}).status_code == 401
+    assert client.post("/api/chat/stream", json={"message": "成都 2 天"}).status_code == 401
 
 
 def test_weather(client: TestClient):
@@ -131,8 +144,13 @@ def test_map_from_card(client: TestClient):
 
 
 def test_trips_requires_database(client: TestClient):
-    assert client.get("/api/trips").status_code == 503
-    assert client.post("/api/trips", json={"destination": "成都", "days": 2}).status_code == 503
+    assert client.get("/api/trips", headers=AUTH).status_code == 503
+    assert client.post("/api/trips", json={"destination": "成都", "days": 2}, headers=AUTH).status_code == 503
+
+
+def test_trips_requires_login(client: TestClient):
+    assert client.get("/api/trips").status_code == 401
+    assert client.post("/api/trips", json={"destination": "成都", "days": 2}).status_code == 401
 
 
 def test_user_login_requires_database(client: TestClient):

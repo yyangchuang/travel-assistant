@@ -8,18 +8,51 @@ function baseUrl() {
   return DEFAULT_BASE
 }
 
+function token() {
+  try {
+    const app = getApp()
+    if (app && app.globalData && app.globalData.token) return app.globalData.token
+  } catch (e) {}
+  const auth = wx.getStorageSync('auth') || {}
+  return auth.token || ''
+}
+
+// 401 统一清理登录态，页面上的登录入口会重新出现
+function clearAuth() {
+  wx.removeStorageSync('auth')
+  try {
+    const app = getApp()
+    if (app && app.globalData) {
+      app.globalData.token = ''
+      app.globalData.logged = false
+      app.globalData.userId = ''
+      app.globalData.openid = ''
+      app.globalData.prefs = {}
+    }
+  } catch (e) {}
+}
+
 function request(path, options) {
   const opts = options || {}
+  const header = Object.assign({ 'Content-Type': 'application/json' }, opts.header || {})
+  const tk = token()
+  if (tk && !header.Authorization) header.Authorization = 'Bearer ' + tk
+
   return new Promise((resolve, reject) => {
     wx.request({
       url: baseUrl() + path,
       method: opts.method || 'GET',
       data: opts.data || {},
       timeout: opts.timeout || 60000,
-      header: Object.assign({ 'Content-Type': 'application/json' }, opts.header || {}),
+      header,
       success(res) {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           resolve(res.data)
+          return
+        }
+        if (res.statusCode === 401) {
+          clearAuth()
+          reject({ statusCode: 401, message: '登录已过期，请重新登录', unauthorized: true })
           return
         }
         const body = res.data || {}
@@ -46,6 +79,7 @@ function query(params) {
 
 module.exports = {
   baseUrl,
+  token,
   request,
   chat(payload) {
     return request('/chat', { method: 'POST', data: payload, timeout: 90000 })
@@ -71,10 +105,10 @@ module.exports = {
   login(payload) {
     return request('/users/login', { method: 'POST', data: payload })
   },
-  me(openid) {
-    return request('/users/me', { header: { 'X-Openid': openid } })
+  me() {
+    return request('/users/me')
   },
-  updatePrefs(openid, payload) {
-    return request('/users/me', { method: 'PATCH', data: payload, header: { 'X-Openid': openid } })
+  updatePrefs(payload) {
+    return request('/users/me', { method: 'PATCH', data: payload })
   }
 }

@@ -7,6 +7,7 @@ App({
     baseUrl: 'https://www.ycang-life.com/travel/api',
     openid: '',
     userId: '',
+    token: '',
     prefs: {},
     logged: false
   },
@@ -24,27 +25,37 @@ App({
 
   restoreAuth() {
     const auth = wx.getStorageSync('auth')
-    if (!auth || !auth.openid) return
-    this.globalData.openid = auth.openid
+    if (!auth || !auth.token) return
+    this.globalData.token = auth.token
+    this.globalData.openid = auth.openid || ''
     this.globalData.userId = auth.user_id || ''
     this.globalData.logged = true
     this.refreshUser()
   },
 
+  persistAuth() {
+    wx.setStorageSync('auth', {
+      token: this.globalData.token,
+      user_id: this.globalData.userId,
+      openid: this.globalData.openid
+    })
+  },
+
   refreshUser() {
-    if (!this.globalData.openid) return Promise.resolve(null)
-    return api.me(this.globalData.openid).then((user) => {
+    if (!this.globalData.token) return Promise.resolve(null)
+    return api.me().then((user) => {
       this.globalData.userId = user.id
+      this.globalData.openid = user.openid || ''
       this.globalData.prefs = user.prefs || {}
-      wx.setStorageSync('auth', { openid: user.openid, user_id: user.id })
+      this.persistAuth()
       return user
     }).catch(() => {
-      // 后端不可用时保持本地登录态
+      // token 失效或后端不可用：保留本地状态，由 401 统一清理
       return null
     })
   },
 
-  // 微信一键登录：wx.login 拿 code → 后端 jscode2session 换 openid
+  // 微信一键登录：wx.login 拿 code → 后端换 openid 并签发 token
   login() {
     return new Promise((resolve, reject) => {
       wx.login({
@@ -53,12 +64,14 @@ App({
             reject({ message: '微信未返回登录 code' })
             return
           }
-          api.login({ code: res.code }).then((user) => {
-            this.globalData.openid = user.openid
-            this.globalData.userId = user.id
+          api.login({ code: res.code }).then((data) => {
+            const user = (data && data.user) || {}
+            this.globalData.token = (data && data.access_token) || ''
+            this.globalData.userId = user.id || ''
+            this.globalData.openid = user.openid || ''
             this.globalData.prefs = user.prefs || {}
-            this.globalData.logged = true
-            wx.setStorageSync('auth', { openid: user.openid, user_id: user.id })
+            this.globalData.logged = !!this.globalData.token
+            this.persistAuth()
             resolve(user)
           }).catch(reject)
         },
@@ -73,6 +86,7 @@ App({
     wx.removeStorageSync('auth')
     this.globalData.openid = ''
     this.globalData.userId = ''
+    this.globalData.token = ''
     this.globalData.prefs = {}
     this.globalData.logged = false
   }

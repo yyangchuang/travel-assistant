@@ -18,6 +18,13 @@ class UserOut(BaseModel):
     prefs: dict[str, Any] = Field(default_factory=dict)
 
 
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: str = "Bearer"
+    expires_in: int
+    user: UserOut
+
+
 class PrefsUpdate(BaseModel):
     nickname: str | None = None
     avatar_url: str | None = None
