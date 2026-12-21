@@ -29,11 +29,10 @@
         </view>
       </view>
 
-      <view class="card pv-contact" bindtap="copyContact">
+      <view class="card pv-contact">
         <text class="cap">联系我们</text>
         <view class="pv-ct">对隐私有疑问，或需要删除账号与全部数据</view>
         <view class="pv-cv mono">{{contact}}</view>
-        <view class="pv-copy mono">TAP TO COPY</view>
       </view>
 
       <view class="foot mono">STRUCTURED CLARITY · PRIVACY V1</view>

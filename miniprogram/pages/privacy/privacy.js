@@ -94,9 +94,5 @@ Page({
     } else {
       wx.switchTab({ url: '/pages/profile/profile' })
     }
-  },
-
-  copyContact() {
-    wx.setClipboardData({ data: this.data.contact })
   }
 })

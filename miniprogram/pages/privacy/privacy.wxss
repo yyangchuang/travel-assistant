@@ -90,12 +90,6 @@
   color: var(--aurora);
 }
 
-.pv-copy {
-  margin-top: 8rpx;
-  font-size: 18rpx;
-  opacity: .55;
-}
-
 .foot {
   margin-top: 48rpx;
   text-align: center;
