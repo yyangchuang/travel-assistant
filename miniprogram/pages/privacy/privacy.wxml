@@ -1,0 +1,43 @@
+<view class="page">
+  <view class="stbar" style="height: {{st}}px"></view>
+
+  <view class="navbar">
+    <view class="nb-back" bindtap="back"><view class="nb-arrow"></view></view>
+    <view class="nb-title">
+      <text class="nb-h">隐私保护说明</text>
+      <text class="nb-s">PRIVACY POLICY</text>
+    </view>
+  </view>
+
+  <scroll-view class="scroll" scroll-y show-scrollbar="{{false}}" enhanced>
+    <view class="wrap">
+
+      <view class="pv-hero">
+        <text class="kick">PRIVACY · 隐私</text>
+        <view class="pv-t">我们只收集让行程跑起来所必需的信息。</view>
+        <view class="pv-s mono">生效日期 {{updated}}</view>
+      </view>
+
+      <view class="pv-sec" wx:for="{{sections}}" wx:key="no">
+        <view class="pv-h">
+          <text class="pv-no mono">{{item.no}}</text>
+          <text class="pv-title">{{item.title}}</text>
+        </view>
+        <view class="pv-p" wx:for="{{item.items}}" wx:for-item="p" wx:key="*this">
+          <view class="pv-dot"></view>
+          <text class="pv-pt">{{p}}</text>
+        </view>
+      </view>
+
+      <view class="card pv-contact" bindtap="copyContact">
+        <text class="cap">联系我们</text>
+        <view class="pv-ct">对隐私有疑问，或需要删除账号与全部数据</view>
+        <view class="pv-cv mono">{{contact}}</view>
+        <view class="pv-copy mono">TAP TO COPY</view>
+      </view>
+
+      <view class="foot mono">STRUCTURED CLARITY · PRIVACY V1</view>
+      <view class="pv-tail"></view>
+    </view>
+  </scroll-view>
+</view>

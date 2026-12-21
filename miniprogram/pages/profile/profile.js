@@ -160,6 +160,10 @@ Page({
       wx.showToast({ title: '本地缓存已清理', icon: 'none' })
       return
     }
+    if (k === 'privacy') {
+      wx.navigateTo({ url: '/pages/privacy/privacy' })
+      return
+    }
     const map = {
       account: this.data.logged ? '已通过微信登录' : '请先使用微信一键登录',
       dark: '深色模式已默认开启',

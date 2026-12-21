@@ -87,6 +87,11 @@
           <text class="li-v mono">12.4 MB</text>
           <view class="chev"></view>
         </view>
+        <view class="li" bindtap="onItem" data-k="privacy">
+          <view class="li-ico i-blue">隐</view>
+          <text class="li-k">隐私保护说明</text>
+          <view class="chev"></view>
+        </view>
         <view class="li" bindtap="onItem" data-k="about">
           <view class="li-ico i-aurora">关</view>
           <text class="li-k">关于旅游助手</text>

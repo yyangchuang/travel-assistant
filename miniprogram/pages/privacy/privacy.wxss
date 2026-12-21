@@ -1,0 +1,110 @@
+.pv-hero {
+  padding: 32rpx 0 8rpx;
+}
+
+.pv-t {
+  margin-top: 20rpx;
+  font-family: var(--font-display);
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -.03em;
+  color: var(--text);
+}
+
+.pv-s {
+  margin-top: 16rpx;
+}
+
+.pv-sec {
+  margin-top: 48rpx;
+  padding: 28rpx 28rpx 8rpx;
+  background: var(--surface);
+  border: 2rpx solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+}
+
+.pv-h {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.pv-no {
+  font-size: 20rpx;
+  letter-spacing: .18em;
+  color: var(--aurora);
+  opacity: .9;
+}
+
+.pv-title {
+  font-family: var(--font-display);
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--text);
+}
+
+.pv-p {
+  display: flex;
+  gap: 14rpx;
+  padding-bottom: 20rpx;
+}
+
+.pv-dot {
+  width: 8rpx;
+  height: 8rpx;
+  margin-top: 16rpx;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(46, 230, 197, .75);
+  box-shadow: 0 0 12rpx rgba(46, 230, 197, .45);
+}
+
+.pv-pt {
+  flex: 1;
+  font-size: 26rpx;
+  line-height: 1.68;
+  color: var(--text-2);
+}
+
+.pv-contact {
+  margin-top: 48rpx;
+  background: rgba(46, 230, 197, .07);
+  border-color: rgba(46, 230, 197, .22);
+}
+
+.pv-ct {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.pv-cv {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  letter-spacing: .04em;
+  color: var(--aurora);
+}
+
+.pv-copy {
+  margin-top: 8rpx;
+  font-size: 18rpx;
+  opacity: .55;
+}
+
+.foot {
+  margin-top: 48rpx;
+  text-align: center;
+  font-size: 18rpx;
+  letter-spacing: .24em;
+  color: var(--text-3);
+  opacity: .7;
+}
+
+.pv-tail {
+  height: 48rpx;
+}
