@@ -113,7 +113,8 @@ async def _fetch_qweather(city: str, days: int) -> list[dict] | None:
                 "temp_low": low,
                 "temp": f"{low}° / {high}°",
                 "tip": _tip_for(cond, high, low),
-                "wind": row.get("windDir", ""),
+                # 新版和风用 windDirDay，旧版为 windDir
+                "wind": row.get("windDirDay") or row.get("windDir", ""),
                 "source": "qweather",
             }
         )
