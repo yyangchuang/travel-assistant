@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -33,8 +34,13 @@ class Settings(BaseSettings):
     weather_base_url: str = "https://devapi.qweather.com/v7"
     weather_timeout: float = 8.0
 
-    wechat_appid: str | None = None
-    wechat_secret: str | None = None
+    # 同时兼容 WX_APPID 与 WECHAT_APPID 两种写法
+    wechat_appid: str | None = Field(
+        default=None, validation_alias=AliasChoices("WX_APPID", "WECHAT_APPID")
+    )
+    wechat_secret: str | None = Field(
+        default=None, validation_alias=AliasChoices("WX_SECRET", "WECHAT_SECRET")
+    )
     wechat_timeout: float = 8.0
 
     agent_max_revisions: int = 1
