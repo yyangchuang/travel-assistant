@@ -3,6 +3,7 @@ const api = require('./utils/api')
 App({
   globalData: {
     st: 44,
+    winH: 0,
     // 线上：同域名按路径前缀分流；本地调试改回 http://192.168.1.26:8000/api
     baseUrl: 'https://www.ycang-life.com/travel/api',
     openid: '',
@@ -20,7 +21,20 @@ App({
       info = null
     }
     this.globalData.st = (info && info.statusBarHeight) || 44
+    this.globalData.winH = (info && info.windowHeight) || 0
     this.restoreAuth()
+  },
+
+  // 真机上 100vh 会按键盘弹起后的视口计算且不恢复，统一用 windowHeight 兜底
+  winHeight() {
+    let info = null
+    try {
+      info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
+    } catch (e) {
+      info = null
+    }
+    if (info && info.windowHeight) this.globalData.winH = info.windowHeight
+    return this.globalData.winH
   },
 
   restoreAuth() {

@@ -20,6 +20,7 @@ function modeBy(km) {
 Page({
   data: {
     st: 44,
+    winH: 0,
     active: 0,
     pois: [],
     navSub: '',
@@ -29,9 +30,13 @@ Page({
   },
 
   onLoad() {
-    this.setData({ st: app.globalData.st })
+    this.setData({ st: app.globalData.st, winH: app.winHeight() })
     this.card = wx.getStorageSync('activeCard') || null
     this.loadPoints()
+  },
+
+  onShow() {
+    this.setData({ winH: app.winHeight() })
   },
 
   loadPoints() {

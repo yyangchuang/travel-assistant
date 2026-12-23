@@ -11,6 +11,7 @@ function mid() {
 Page({
   data: {
     st: 44,
+    winH: 0,
     anchor: '',
     draft: '',
     sending: false,
@@ -19,7 +20,7 @@ Page({
   },
 
   onLoad() {
-    this.setData({ st: app.globalData.st })
+    this.setData({ st: app.globalData.st, winH: app.winHeight() })
     this.conversationId = wx.getStorageSync('conversationId') || ''
     if (this.data.messages.length === 0) {
       this.resetMessages()
@@ -27,6 +28,7 @@ Page({
   },
 
   onShow() {
+    this.setData({ winH: app.winHeight() })
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ active: 1 })
     }

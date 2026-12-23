@@ -3,6 +3,7 @@ const app = getApp()
 Page({
   data: {
     st: 44,
+    winH: 0,
     updated: '2026-12-21',
     contact: '875151694@qq.com',
     sections: [
@@ -84,7 +85,7 @@ Page({
   },
 
   onLoad() {
-    this.setData({ st: app.globalData.st })
+    this.setData({ st: app.globalData.st, winH: app.winHeight() })
   },
 
   back() {

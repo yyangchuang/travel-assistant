@@ -14,6 +14,7 @@ function pad(n) {
 Page({
   data: {
     st: 44,
+    winH: 0,
     notify: true,
     logged: false,
     logging: false,
@@ -29,10 +30,11 @@ Page({
   },
 
   onLoad() {
-    this.setData({ st: app.globalData.st })
+    this.setData({ st: app.globalData.st, winH: app.winHeight() })
   },
 
   onShow() {
+    this.setData({ winH: app.winHeight() })
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ active: 2 })
     }

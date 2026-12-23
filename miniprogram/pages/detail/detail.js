@@ -73,6 +73,7 @@ function toDetail(card) {
 Page({
   data: {
     st: 44,
+    winH: 0,
     tab: 0,
     day: 0,
     tabs: ['行程', '预算', '天气', '笔记'],
@@ -91,7 +92,7 @@ Page({
   },
 
   onLoad(options) {
-    this.setData({ st: app.globalData.st })
+    this.setData({ st: app.globalData.st, winH: app.winHeight() })
     this.tripId = (options && options.id) || wx.getStorageSync('activeTripId') || ''
 
     const cached = wx.getStorageSync('activeCard')
@@ -163,6 +164,10 @@ Page({
 
   continueChat() {
     wx.switchTab({ url: '/pages/chat/chat' })
+  },
+
+  onShow() {
+    this.setData({ winH: app.winHeight() })
   },
 
   back() {

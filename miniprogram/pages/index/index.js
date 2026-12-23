@@ -41,6 +41,7 @@ function toItem(trip, index) {
 Page({
   data: {
     st: 44,
+    winH: 0,
     greet: greeting(),
     greetExtra: '',
     entries: [
@@ -53,10 +54,11 @@ Page({
   },
 
   onLoad() {
-    this.setData({ st: app.globalData.st })
+    this.setData({ st: app.globalData.st, winH: app.winHeight() })
   },
 
   onShow() {
+    this.setData({ winH: app.winHeight() })
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ active: 0 })
     }
